@@ -73,6 +73,7 @@ npm start            # http://localhost:3000
 ```bash
 npm test             # unit tests (Vitest): engine, answer checking, i18n completeness, catalogue, pricing
 npm run typecheck    # TypeScript, strict
+npm run check:routes # route data, active QR uniqueness and translations; automatic before npm run build
 npm run build
 npm run test:e2e     # browser tests (Playwright) on desktop and a phone viewport
 ```

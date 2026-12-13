@@ -3,6 +3,7 @@ import { allAdventures } from '@/content/adventures';
 import { answerKeys } from '@/content/answers.server';
 import { missingTranslations } from '@/content/translations';
 import { requireAdmin } from '@/lib/admin/access';
+import { checkRoutes } from '@/lib/admin/route-check';
 import { checkAdventure } from '@/lib/admin/content-check';
 import { AdminHeader, Card, Pill, TableScroll } from '@/components/admin/ui';
 
@@ -12,7 +13,8 @@ export const metadata: Metadata = { title: 'Content check' };
 // editor: it shows, per adventure, whether everything an editor would have to keep consistent is.
 export default async function AdminContent() {
   await requireAdmin();
-  const reports = allAdventures.map((a) => checkAdventure(a, answerKeys[a.slug]));
+  const routes = checkRoutes(allAdventures);
+  const reports = allAdventures.map((a) => checkAdventure(a, answerKeys[a.slug], routes));
   const errors = reports.reduce((n, r) => n + r.issues.filter((i) => i.level === 'error').length, 0);
   const warnings = reports.reduce((n, r) => n + r.issues.filter((i) => i.level === 'warning').length, 0);
   const missingNl = missingTranslations.nl ?? [];
@@ -22,7 +24,7 @@ export default async function AdminContent() {
       <AdminHeader
         eyebrow="Stories"
         title="Content check"
-        intro="Every adventure checked for what an editor must keep consistent: answers, hints, items, people, the evidence board, story choices and all four languages. Read-only for now — the stories are edited in the repository."
+        intro="Every adventure checked for what an editor must keep consistent: answers, hints, items, people, the evidence board, story choices, coordinates, QR codes and all four languages. This checks data only. Walking, accessibility, GPS and printed codes still need on-site testing."
       />
       <div className="mt-6 grid gap-5">
         <Card title="Summary" intro={`${reports.length} adventures · ${errors} error${errors === 1 ? '' : 's'} · ${warnings} warning${warnings === 1 ? '' : 's'} · ${missingNl.length} Dutch translation${missingNl.length === 1 ? '' : 's'} missing`}>
@@ -74,7 +76,7 @@ export default async function AdminContent() {
         {reports
           .filter((r) => r.issues.length)
           .map((r) => (
-            <Card key={r.slug} title={r.title} intro="Errors stop a team from finishing; warnings are worth a look.">
+            <Card key={r.slug} title={r.title} intro="Resolve errors before publishing. Review warnings before promoting a draft.">
               <ul className="space-y-2 text-sm">
                 {r.issues.map((i, n) => (
                   <li key={n} className="flex gap-3">

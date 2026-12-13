@@ -2,7 +2,7 @@
 // the stories as they ship today. It is the first step towards an adventure editor: before anything can be
 // edited in the console, the console must be able to say what "valid" means. Pure, so it is unit-tested.
 import type { Adventure, AnswerKey } from '@/content/types';
-import { locales } from '@/i18n/config';
+import { checkRoutes, type RouteIssue } from './route-check';
 import { decodeReport } from '@/lib/engine/report';
 
 export type Issue = { level: 'error' | 'warning'; where: string; message: string };
@@ -20,25 +20,8 @@ export interface ContentReport {
   issues: Issue[];
 }
 
-/** Every localized text (an object with all four language keys) in the adventure, with where it sits. */
-function* localizedTexts(value: unknown, path: string): Generator<{ path: string; text: Record<string, unknown> }> {
-  if (!value || typeof value !== 'object') return;
-  if (Array.isArray(value)) {
-    for (let i = 0; i < value.length; i++) yield* localizedTexts(value[i], `${path}[${i}]`);
-    return;
-  }
-  const obj = value as Record<string, unknown>;
-  if (locales.every((l) => l in obj)) {
-    yield { path, text: obj };
-    return;
-  }
-  for (const [k, v] of Object.entries(obj)) yield* localizedTexts(v, path ? `${path}.${k}` : k);
-}
-
-const isEmpty = (v: unknown) => (typeof v === 'string' ? !v.trim() : Array.isArray(v) ? v.length === 0 || v.some((x) => typeof x === 'string' && !x.trim()) : v == null);
-
-export function checkAdventure(a: Adventure, key: AnswerKey | undefined): ContentReport {
-  const issues: Issue[] = [];
+export function checkAdventure(a: Adventure, key: AnswerKey | undefined, routes: RouteIssue[] = checkRoutes([a])): ContentReport {
+  const issues: Issue[] = routes.filter(i => i.slug === a.slug).map(({ level, where, message }) => ({ level, where, message }));
   const error = (where: string, message: string) => issues.push({ level: 'error', where, message });
   const warn = (where: string, message: string) => issues.push({ level: 'warning', where, message });
 
@@ -56,7 +39,6 @@ export function checkAdventure(a: Adventure, key: AnswerKey | undefined): Conten
     if (c.reward && !itemIds.has(c.reward)) error(at, `Rewards an item that does not exist: “${c.reward}”.`);
     if (c.puzzle.interview && !peopleIds.has(c.puzzle.interview.person)) error(at, `Interviews a person who does not exist: “${c.puzzle.interview.person}”.`);
     if (['logic', 'multiple-choice', 'interrogate', 'deduction'].includes(c.puzzle.type) && (c.puzzle.choices?.length ?? 0) < 2) error(at, 'A choice puzzle needs at least two choices.');
-    if (!c.checkpoint.simulated && !c.checkpoint.coordinates) warn(at, 'Marked as a validated checkpoint but has no coordinates.');
   }
   for (const p of a.people) {
     if (!chapterIds.includes(p.appears)) error(`person “${p.id}”`, `Appears in a chapter that does not exist: “${p.appears}”.`);
@@ -117,9 +99,9 @@ export function checkAdventure(a: Adventure, key: AnswerKey | undefined): Conten
     if (!c.puzzle.junior) missing(`chapter “${c.id}”`, 'Needs a junior line (puzzle.junior) for junior mode.');
   }
   // Beyond the case: the letter a week later, the lantern sign, the printable dossier's brief.
-  if (!a.ending.letter?.text.en.length) missing('ending', 'Needs a letter that arrives a week later (ending.letter).');
+  if (!a.ending.letter?.text?.en?.length) missing('ending', 'Needs a letter that arrives a week later (ending.letter).');
   if (!a.token) missing('lantern sign', 'Needs a lantern sign for the meta-mystery (token, see content/meta.ts).');
-  if (!a.dossier?.en.length) missing('dossier', 'Needs a brief for the printable case dossier (dossier).');
+  if (!a.dossier?.en?.length) missing('dossier', 'Needs a brief for the printable case dossier (dossier).');
   // Second truths for replays: at least one, each with another culprit and an answer that changes.
   if (!a.variants?.length) missing('variants', 'Needs a second truth for replays (variants, see Variant).');
   const last = a.chapters[a.chapters.length - 1];
@@ -165,13 +147,9 @@ export function checkAdventure(a: Adventure, key: AnswerKey | undefined): Conten
   if (a.pursuit && !a.pursuit.caught) missing('pursuer', 'Has a pursuer but no catch: add Pursuit.caught (the scene, the puzzle to win the item back, the lost ending).');
   if (a.pursuit?.caught && !key?.recover?.accepted.length) error('pursuer', 'No accepted answer for winning back the stolen item (key "recover" in answers.server.ts).');
 
-  for (const { path, text } of localizedTexts(a, '')) {
-    for (const l of locales) if (isEmpty(text[l])) warn(path || 'adventure', `Empty text in ${l.toUpperCase()}.`);
-  }
-
   return {
     slug: a.slug,
-    title: a.title.en,
+    title: a.title?.en || a.slug,
     status: a.status,
     stats: {
       chapters: a.chapters.length,
@@ -182,7 +160,7 @@ export function checkAdventure(a: Adventure, key: AnswerKey | undefined): Conten
       people: a.people.length,
       board: a.board?.length ?? 0,
       choices: a.chapters.filter((c) => c.choice).length,
-      simulatedCheckpoints: a.chapters.filter((c) => c.checkpoint.simulated).length,
+      simulatedCheckpoints: a.chapters.filter((c) => c.checkpoint?.simulated).length,
     },
     issues,
   };

@@ -32,6 +32,17 @@ Bronnen voor de plaatsnamen en aandachtspunten, geraadpleegd op 13 december 2026
 - Ga na het voorbereiden offline, herlaad, los een puzzel op, sluit en heropen dezelfde spel-URL, en herstel daarna de verbinding. Controleer taal, notities en voortgang. De kaarttegels hoeven niet offline beschikbaar te zijn. Test accountsynchronisatie apart in een goedgekeurde testomgeving.
 - **Niet vrijgeven** bij onveilige of ontoegankelijke passages zonder getest alternatief, ontbrekende toestemming, onbetrouwbare locatie- of handmatige controle, verloren voortgang of niet geteste haltes. Eerst herstellen en opnieuw lopen. De demo blijft gesimuleerd tot expliciet akkoord; zet niet automatisch iets live. Voor vaste QR-bordjes is vooraf toestemming van de beheerder nodig.
 
+Controleer vóór een proef de brongegevens vanuit de projectmap:
+
+```sh
+npm run check:routes
+```
+
+Deze controle draait automatisch vóór `npm run build` (ook in CI). `npm run pilot`, de stagingtool
+en de browsertests roepen Next rechtstreeks aan; draai het commando dan eerst apart. De melding
+‘gesimuleerd’ is geen fout en zeker geen bewijs dat een route is gelopen. De controle vergelijkt
+de ingestelde QR-waarden, niet de afdrukken. Zie [de criteria](NEW-ADVENTURE.md#route-data-gate).
+
 Technische controle: `npm run typecheck`, `npm test`, `npm run test:e2e -- tests/e2e/arnhem-pilot.spec.ts tests/e2e/duivelshuis.spec.ts tests/e2e/map.spec.ts tests/e2e/dutch.spec.ts`. De pilotproef gebruikt nagebootste GPS en een videostream met de echte kaartafbeeldingen. Dat vervangt geen buitenproef.
 
 ## Zittende spelmodus en te onderzoeken alternatief

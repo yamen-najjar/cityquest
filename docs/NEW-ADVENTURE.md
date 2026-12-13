@@ -41,6 +41,28 @@ feature.
 - **A pursuer** (`pursuit`): hints bring someone closer. It suits tense stories; the family story has none on purpose.
 - **Interrogations, Morse, the cipher wheel, mirrored writing**: use whatever fits the story.
 
+## Route data gate
+
+Run `npm run check:routes` from the repository root after `npm ci`. It reads the registered
+adventures (including drafts), not a copy of the routes. No account, GPS, camera or network is
+needed. The same check runs before `npm run build`, including in CI. A direct `next build`
+bypasses npm lifecycle scripts: run the check explicitly if using that entry point.
+
+- Each issue gives the adventure and field. Chapter indexes start at zero. Published data errors
+  exit with status 1 before Next builds; draft findings are warnings. Published stories take priority
+  when a draft copies one of their QR codes. The read-only admin content check shares the story checks.
+- Every GPS-enabled or non-simulated checkpoint needs coordinates. Any supplied pair must be finite,
+  with latitude in [-90, 90] and longitude in [-180, 180]. A simulated manual-only stop needs neither
+  a pin nor a QR code. A stop with `qr` enabled needs a non-blank code without surrounding whitespace,
+  unique across active stops. QR matching is case sensitive; the report never prints the payload.
+- Text checks include missing language keys, empty strings, blank lines in lists and Dutch lookups
+  that fell back to English, including in walk narration and scenes. The CLI also checks city,
+  route-presentation and Marktbel texts. Marktbel has no physical stops. This is not a language-quality review.
+
+A passing report is **not outdoor clearance**. Simulated stops are counted separately. Walk each route,
+check safety and accessibility, test real GPS and the printed codes on site and record the results
+before changing its status. For Arnhem see [the pilot checklist](ARNHEM-PILOT.md).
+
 ## Checks before you open a pull request
 
 ```
