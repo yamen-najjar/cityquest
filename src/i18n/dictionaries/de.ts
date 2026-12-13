@@ -267,6 +267,12 @@ const de: Dictionary = {
     emptyAnswer: 'Gib zuerst eine Antwort ein.',
     networkError: 'Deine Antwort konnte nicht geprüft werden. Prüfe die Verbindung und versuch es erneut.',
     tooFast: 'Zu viele Versuche in kurzer Zeit. Warte einen Moment und versuche es dann noch einmal.',
+    seated: {
+      title: 'Ohne Treppen und Kamera spielen',
+      note: 'Bleibt an einem Ort oder spielt zu Hause. Die Orte gehören zur Geschichte. Kein GPS, keine Kamera und kein Fußweg nötig. Die Außenroute ist nicht auf Barrierefreiheit geprüft.',
+      proceed: 'Rätsel ohne Ortswechsel öffnen',
+      stop: 'Digitaler Kontrollpunkt',
+    },
     offline: {
       download: 'Dieses Abenteuer herunterladen',
       retry: 'Erneut versuchen',

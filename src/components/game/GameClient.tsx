@@ -53,6 +53,12 @@ export function GameClient({ adventure: base, locale, cityName, t, achievements,
   const variantId = p ? p.variant : upcoming;
   const a = useMemo(() => applyVariant(base, variantId), [base, variantId]);
   const [onStart, setOnStart] = useState(true);
+  // A local display preference, not part of a player's account, score or synced game.
+  const [seated, setSeated] = useState(false);
+  const preference = 'cityquest:seated:' + a.slug;
+  useEffect(() => {
+    try { setSeated(localStorage.getItem(preference) === 'yes'); } catch { setSeated(false); }
+  }, [preference]);
   const [now, setNow] = useState(() => Date.now());
   const [showTimer, setShowTimer] = useState(false);
   const [journalOpen, setJournalOpen] = useState(false);
@@ -360,6 +366,20 @@ export function GameClient({ adventure: base, locale, cityName, t, achievements,
       </header>
 
       <main id="main" tabIndex={-1} className="mx-auto w-full max-w-3xl flex-1 px-4 pb-16 pt-8">
+        {(onStart || !p || p.stage === 'travel') && (
+          <div className="mb-5 rounded-2xl border border-gold/30 bg-navy p-4">
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 font-semibold text-gold">
+              <input type="checkbox" className="h-5 w-5 shrink-0" checked={seated} aria-describedby="seated-note"
+                onChange={(event) => {
+                  const value = event.currentTarget.checked;
+                  setSeated(value);
+                  try { localStorage.setItem(preference, value ? 'yes' : 'no'); } catch { /* current view only */ }
+                }} />
+              {t.seated.title}
+            </label>
+            <p id="seated-note" className="text-sm text-ivory-dim">{t.seated.note}</p>
+          </div>
+        )}
         {onStart || !p ? (
           <StartScreen
             a={a}
@@ -380,6 +400,7 @@ export function GameClient({ adventure: base, locale, cityName, t, achievements,
           <Results a={a} p={p} locale={locale} cityName={cityName} t={t} achievements={achievements} headingRef={headingRef} onRestart={() => setConfirmRestart(true)} />
         ) : chapter ? (
           <ChapterView
+            seated={seated}
             key={chapter.id}
             a={a}
             chapter={chapter}

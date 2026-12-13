@@ -265,6 +265,12 @@ const nl: Dictionary = {
     emptyAnswer: 'Typ eerst een antwoord.',
     networkError: 'Je antwoord kon niet worden gecontroleerd. Controleer je verbinding en probeer het opnieuw.',
     tooFast: 'Te veel pogingen in korte tijd. Wacht even en probeer het dan opnieuw.',
+    seated: {
+      title: 'Spelen zonder trappen of camera',
+      note: 'Blijf op één plek of speel thuis. Alle locaties zijn onderdeel van het verhaal. Je hebt geen gps, camera of wandeling nodig. De buitenroute is niet op toegankelijkheid gecontroleerd.',
+      proceed: 'Open de puzzel zonder te reizen',
+      stop: 'Digitaal controlepunt',
+    },
     offline: {
       download: 'Download dit avontuur',
       retry: 'Opnieuw proberen',

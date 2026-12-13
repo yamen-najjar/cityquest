@@ -26,6 +26,7 @@ type Feedback = 'correct' | 'incorrect' | 'empty' | 'choose' | 'network' | 'nopa
 export type HeadingRef = React.RefObject<HTMLHeadingElement | null>;
 
 export function ChapterView({
+  seated,
   a,
   chapter,
   index,
@@ -39,6 +40,7 @@ export function ChapterView({
   onHint,
   onClues,
 }: {
+  seated: boolean;
   a: Adventure;
   chapter: Chapter;
   index: number;
@@ -71,7 +73,7 @@ export function ChapterView({
   const arrival = useRef<HTMLDivElement>(null);
   const [arrivalInView, setArrivalInView] = useState(true);
   useEffect(() => {
-    if (p.stage !== 'travel') return;
+    if (seated || p.stage !== 'travel') return;
     // Measured on scroll, resize and layout changes (a map or scene loading above moves the card). An
     // IntersectionObserver missed the change when the bar was tapped while the page was still settling.
     let frame = 0;
@@ -94,7 +96,7 @@ export function ChapterView({
       ro?.disconnect();
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [p.stage]);
+  }, [p.stage, seated]);
   const useLock = three && digits > 0 && !typing;
   const inspect3D = three && !!puzzle.model;
   const hintsShown = p.hintsUsed[chapter.id] ?? 0;
@@ -235,9 +237,19 @@ export function ChapterView({
         ))}
       </div>
 
-      {p.stage === 'travel' && chapter.walk?.length ? <WalkAudio lines={chapter.walk} locale={locale} t={t} /> : null}
+      {!seated && p.stage === 'travel' && chapter.walk?.length ? <WalkAudio lines={chapter.walk} locale={locale} t={t} /> : null}
 
-      {p.stage === 'travel' && (
+      {p.stage === 'travel' && seated && (
+        <section className="card mt-8 space-y-3 p-5" aria-labelledby="seated-title">
+          <h2 className="eyebrow" id="seated-title">{t.seated.stop}</h2>
+          <p>{chapter.checkpoint.name[locale]}</p>
+          <button type="button" className="btn-gold" onClick={() => dispatch({ type: 'arrive' })}>
+            {t.seated.proceed}
+          </button>
+        </section>
+      )}
+
+      {p.stage === 'travel' && !seated && (
         <section className="mt-10 space-y-4" aria-labelledby="cp-title">
           <h2 id="cp-title" className="eyebrow">
             {t.checkpoint}

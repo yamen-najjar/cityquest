@@ -261,6 +261,12 @@ const en = {
     emptyAnswer: 'Type an answer first.',
     networkError: 'Your answer could not be checked. Check your connection and try again.',
     tooFast: 'Too many tries in a short time. Wait a moment, then try again.',
+    seated: {
+      title: 'Play without stairs or a camera',
+      note: 'Stay in one spot or play at home. Locations belong to the story. No GPS, camera or walking is needed. The outdoor route has not been checked for accessibility.',
+      proceed: 'Open the puzzle without travelling',
+      stop: 'Digital checkpoint',
+    },
     offline: {
       download: 'Download this adventure',
       retry: 'Retry download',

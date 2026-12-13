@@ -33,3 +33,27 @@ Bronnen voor de plaatsnamen en aandachtspunten, geraadpleegd op 13 december 2026
 - **Niet vrijgeven** bij onveilige of ontoegankelijke passages zonder getest alternatief, ontbrekende toestemming, onbetrouwbare locatie- of handmatige controle, verloren voortgang of niet geteste haltes. Eerst herstellen en opnieuw lopen. De demo blijft gesimuleerd tot expliciet akkoord; zet niet automatisch iets live. Voor vaste QR-bordjes is vooraf toestemming van de beheerder nodig.
 
 Technische controle: `npm run typecheck`, `npm test`, `npm run test:e2e -- tests/e2e/arnhem-pilot.spec.ts tests/e2e/duivelshuis.spec.ts tests/e2e/map.spec.ts tests/e2e/dutch.spec.ts`. De pilotproef gebruikt nagebootste GPS en een videostream met de echte kaartafbeeldingen. Dat vervangt geen buitenproef.
+
+## Zittende spelmodus en te onderzoeken alternatief
+
+Op de spelpagina staat **Spelen zonder trappen of camera**. Die keuze is ook onderweg bij elk volgend
+controlepunt te wijzigen. Met de optie aan speel je alle acht hoofdstukken op één plek, ook thuis.
+Plaatsnamen in de tekst zijn dan alleen decor. Er verschijnt geen routekaart, loopopdracht, QR-scanner
+of gps-controle. **Open de puzzel zonder te reizen** opent dezelfde puzzel met dezelfde bewijzen en
+puntentelling. De keuze wordt lokaal per avontuur bewaard, niet gekoppeld aan een account.
+
+**Alleen voor de begeleider, nog niet als route aanbieden:** onderzoek eerst een stationaire variant
+op de Korenmarkt vanaf de zijde van de Luthersestraat, met toestemming voor het gebruik van een
+geschikte zitplek indien nodig. Beoordeel daarna uitsluitend de korte binnenstadsvariant met
+inspectiepunten 1–4 uit de tabel. Speel de overige hoofdstukken digitaal op een geschikte rustplek.
+Keer niet vanzelfsprekend via dezelfde weg terug: toets beide richtingen. De parkhelling, kade,
+het museum en alle binnenruimtes zijn geen onderdeel van dit alternatief.
+
+- Meet per overgang vrije breedte, drempelhoogte, lengte en hellingspercentage in beide richtingen.
+  Noteer ondergrond, afwatering, rustplekken, toegankelijke toiletten en feitelijke oversteken.
+- Leg een omweg vast bij hoogteverschillen of obstakels en test die ook met een ervaringsdeskundige.
+  Bij twijfel blijft alleen de digitale variant beschikbaar, zonder advies om ter plaatse te komen.
+- Test zonder cameratoestemming, zonder locatietoestemming en zonder internet na de download.
+  Controleer terugkeer naar de normale modus, toetsenbord, VoiceOver en TalkBack op echte toestellen.
+- De optie maakt het **spel** zonder lopen speelbaar. Zij bewijst niets over de toegankelijkheid van de
+  straten. Geen routeclaim of vrijgave voordat de volledige heen- en terugweg werkelijk is beoordeeld.
