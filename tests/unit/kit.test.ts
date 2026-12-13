@@ -92,9 +92,16 @@ describe('investigation kit content', () => {
 describe('investigation kit rules', () => {
   const a = getAdventure('lost-manuscript')!;
 
-  it('messages arrive with the story, never ahead of it', () => {
+  it.each([
+    { date: new Date(2026, 5, 15), ids: ['vii-start'] },
+    { date: new Date(2026, 9, 31), ids: ['vii-start', 'vii-halloween'] },
+    { date: new Date(2026, 11, 13), ids: ['vii-start', 'vii-winter'] },
+  ])('only the right opening messages arrive on $date', ({ date, ids }) => {
     const start = newProgress(a.slug, team, 1);
-    expect(inbox(a, start).map((m) => m.when)).toEqual(['start']);
+    expect(inbox(a, start, date).map((m) => m.id)).toEqual(ids);
+  });
+
+  it('messages arrive with the story, never ahead of it', () => {
     const later = solvedThrough(a.slug, 'witnesses');
     expect(inbox(a, later).every((m) => unlocked(later, m.when))).toBe(true);
     expect(inbox(a, later).some((m) => m.when === 'study')).toBe(false);
