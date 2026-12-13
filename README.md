@@ -146,6 +146,9 @@ add; `/admin/content` shows the same report.
 
 ## Deployment
 
+For a private, single-server demo (no production accounts, mail or data), follow the
+[isolated staging runbook](ops/staging/README.md). It includes a separate opt-in mode for offline phone tests.
+
 Any Node host that runs Next.js works. With **Vercel**: import the repository, keep the defaults and set
 `NEXT_PUBLIC_SITE_URL` to the public address (used for canonical links, hreflang, the sitemap and Open
 Graph). Check that your plan permits commercial use before launch.
