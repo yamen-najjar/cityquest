@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { CitySchematic } from '@/components/CitySchematic';
 import { Arrow } from '@/components/Marks';
 import { PhotoCaption, PhotoImage } from '@/components/Photo';
-import { adventuresIn } from '@/content/adventures';
+import { listingsIn } from '@/lib/listings';
 import { cities, getCity } from '@/content/cities';
 import { getCityPresentation, getPresentation } from '@/content/presentation';
 import { isLocale, locales } from '@/i18n/config';
@@ -41,7 +41,7 @@ export default async function CityPage({ params }: Props) {
   if (!isLocale(locale) || !city) notFound();
   const t = getDictionary(locale);
   const credit = t.site.photoCredit;
-  const advs = adventuresIn(city.slug);
+  const advs = listingsIn(city.slug);
   const pres = getCityPresentation(city.slug);
   const themes = [...new Set(advs.map((a) => a.theme))].map((th) => t.themes[th]);
   const facts = [
@@ -84,12 +84,12 @@ export default async function CityPage({ params }: Props) {
             <PhotoCaption id={pres.hero} locale={locale} template={credit} />
           </figure>
 
-          {slug === 'arnhem' && <BellTeaser locale={locale} />}
           <section aria-labelledby="adv">
             <h2 className="cy__h2" id="adv">
               {adventuresTitle}
             </h2>
             {advs.map((a) => {
+              if ('onlineDuo' in a) return <BellTeaser key={a.slug} locale={locale} />;
               const p = getPresentation(a.slug);
               const href = `/${locale}/adventures/${a.slug}`;
               return (

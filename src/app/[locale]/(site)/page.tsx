@@ -7,10 +7,10 @@ import { CreditLine, PhotoCaption, PhotoImage } from '@/components/Photo';
 import { RouteSchematic } from '@/components/RouteSchematic';
 import { adventures, getAdventure } from '@/content/adventures';
 import { cities, getCity } from '@/content/cities';
-import { getPhoto } from '@/content/photos';
+import { bell, puzzles } from '@/content/marktbel';
 import { getPresentation, presentedSlugs } from '@/content/presentation';
 import type { Adventure } from '@/content/types';
-import { isLocale, type Locale } from '@/i18n/config';
+import { isLocale } from '@/i18n/config';
 import { fmt, getDictionary } from '@/i18n/dictionary';
 import { walkingDistance } from '@/i18n/fmt';
 import { formatPrice } from '@/lib/format';
@@ -27,20 +27,6 @@ function Arrow() {
   );
 }
 
-function initials(name: string): string {
-  const words = name.trim().split(/\s+/);
-  return words.length > 1 ? words.map((w) => w[0]).join('').slice(0, 2) : name.slice(0, 3);
-}
-
-/** The opening of a story: who speaks, and the lines from chapter 1. Straight from the adventure data. */
-function openingOf(a: Adventure, locale: Locale) {
-  const first = a.chapters[0];
-  const person = a.people.find((p) => p.appears === first?.id);
-  const lines = first?.story[locale] ?? [];
-  const o = getPresentation(a.slug).opening;
-  return { person, quote: lines[o.quote] ?? '', after: lines[o.after] ?? '' };
-}
-
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -55,16 +41,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   // Everything below is computed from the adventures, so a changed duration or price shows up here too.
   const chapterCount = Math.min(...adventures.map((a) => a.chapters.length));
-  const minutesMin = Math.min(...adventures.map((a) => a.durationMinutes.min));
-  const minutesMax = Math.max(...adventures.map((a) => a.durationMinutes.max));
   const teamMin = Math.min(...adventures.map((a) => a.teamSize.min));
   const teamMax = Math.max(...adventures.map((a) => a.teamSize.max));
   const team = fmt(t.units.people, { min: teamMin, max: teamMax });
   const cityNames = cities.filter((c) => adventures.some((a) => a.city === c.slug)).map((c) => c.name[locale]);
   const citiesLine = cityNames.length === 2 ? fmt(t.home.citiesOr, { a: cityNames[0] ?? '', b: cityNames[1] ?? '' }) : joinList(cityNames, locale, 'disjunction');
   const darkest = adventures.reduce((a, b) => (b.minAge > a.minAge ? b : a));
-  const heroOpening = openingOf(hero, locale);
-  const heroPhoto = getPhoto(getPresentation(hero.slug).photo);
 
   const priceGroups = [...groupBy(adventures, (a) => a.priceCents)].map(([cents, list]) =>
     fmt(t.home.costGroup, { price: formatPrice(cents, locale), titles: joinList(list.map((a) => a.title[locale]), locale) }),
@@ -87,9 +69,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   return (
     <>
-      {/* Hero: the first message */}
+      {/* Free case: the first piece of evidence */}
       <section className="hm-he" aria-labelledby="hero-title">
-        <PhotoImage id={getPresentation(hero.slug).photo} locale={locale} sizes="100vw" priority className="hm-he__img" />
+        <PhotoImage id="arnhem-korenmarkt" locale={locale} sizes="100vw" priority className="hm-he__img" />
         <div className="hm-he__inner tp-wrap">
           <div>
             <p className="hm-dateline">
@@ -97,17 +79,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <circle cx="7" cy="7" r="5.5" fill="none" stroke="#f29f3a" strokeWidth="2" />
                 <circle cx="7" cy="7" r="2" fill="#f29f3a" />
               </svg>
-              <span>{heroPhoto.place[locale]}</span>
-              <span className="hm-dateline__sep" aria-hidden="true">·</span>
-              <span>{t.home.heroWhen}</span>
+              <span>{bell.tag[locale]}</span>
             </p>
             <h1 id="hero-title" className="hm-hero-title">
               {t.home.heroTitle}
             </h1>
-            <p className="hm-hero-sub">{fmt(t.home.heroSub, { n: chapterCount, cities: citiesLine, min: minutesMin, max: minutesMax })}</p>
+            <p className="hm-hero-sub">{bell.invitation[locale]}</p>
             <div className="hm-hero-actions">
-              <Link className="tp-btn" href={`/${locale}/play/${hero.slug}`}>
-                {t.adventure.play}
+              <Link className="tp-btn" href={`/${locale}/play/marktbel`}>
+                <span>{bell.action[locale]}</span>
                 <Arrow />
               </Link>
               <a className="tp-textlink" href="#verhalen">
@@ -115,21 +95,24 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </a>
             </div>
           </div>
-          {heroOpening.person && (
-            <div role="group" className="hm-he__msg" aria-label={fmt(t.home.messageAria, { name: heroOpening.person.name[locale] })}>
-              <p className="hm-he__from">
-                <span className="hm-he__avatar" aria-hidden="true">{initials(heroOpening.person.name[locale])}</span>
-                <span className="hm-he__who">
-                  <strong>{heroOpening.person.name[locale]}</strong>
-                  <span>{heroOpening.person.role[locale]} · {t.adventure.firstMessage}</span>
-                </span>
-              </p>
-              <p className="hm-he__body">{heroOpening.quote}</p>
-              <p className="hm-he__under">{heroOpening.after}</p>
+          <aside className="hm-he__msg" aria-label={bell.evidence[locale]}>
+            <p className="hm-he__from">
+              <span className="hm-he__avatar" aria-hidden="true">01</span>
+              <span className="hm-he__who">
+                <strong>{puzzles[0]!.title[locale]}</strong>
+                <span>{bell.title[locale]}</span>
+              </span>
+            </p>
+            <p className="sr-only">{puzzles[0]!.map[locale]}</p>
+            <div className="hm-bell-plan" aria-hidden="true">
+              {['S', 'T', 'K', 'I'].map((letter, index) => (
+                <span key={letter}><small>{index + 1}</small>{letter}</span>
+              ))}
             </div>
-          )}
+            <p className="hm-he__under">{puzzles[0]!.question[locale]}</p>
+          </aside>
         </div>
-        <CreditLine id={getPresentation(hero.slug).photo} template={credit} className="hm-he__credit" />
+        <CreditLine id="arnhem-korenmarkt" template={credit} className="hm-he__credit" />
       </section>
 
       {/* The cases, as an index */}

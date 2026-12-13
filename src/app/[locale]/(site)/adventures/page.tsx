@@ -1,4 +1,4 @@
-import { BellTeaser } from '@/components/marktbel/Teaser';
+import { bell, duo } from '@/content/marktbel';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -6,7 +6,7 @@ import { AutoSubmitForm } from '@/components/AutoSubmit';
 import { Arrow, PlaceMark } from '@/components/Marks';
 import { PhotoCaption, PhotoImage } from '@/components/Photo';
 import { RouteSchematic } from '@/components/RouteSchematic';
-import { adventures } from '@/content/adventures';
+import { listings } from '@/lib/listings';
 import { cities, getCity } from '@/content/cities';
 import { getPresentation } from '@/content/presentation';
 import { isLocale, locales } from '@/i18n/config';
@@ -40,9 +40,10 @@ export default async function CatalogPage({ params, searchParams }: Props) {
   const t = getDictionary(locale);
   const f = parseFilters(await searchParams);
   const all = locales.map(getDictionary);
-  const list = filterAdventures(adventures, f, (a) => [
+  const list = filterAdventures(listings, f, (a) => [
     ...Object.values(getCity(a.city)?.name ?? {}),
     ...all.map((d) => d.themes[a.theme]),
+    ...('onlineDuo' in a ? [a.slug, 'Korenmarkt', ...Object.values(bell.tag), ...Object.values(duo.title)] : []),
   ]);
   const active = Object.values(f).some(Boolean);
   const groups = [...groupBy(list, (a) => a.city)];
@@ -67,7 +68,6 @@ export default async function CatalogPage({ params, searchParams }: Props) {
       <header className="av-head tp-wrap">
         <h1>{t.catalog.title}</h1>
         <p className="av-head__lead">{t.catalog.intro}</p>
-        {!active && <BellTeaser locale={locale} />}
       </header>
 
       <div className="av-bar">
@@ -121,6 +121,38 @@ export default async function CatalogPage({ params, searchParams }: Props) {
             </div>
             <div className="av-stories">
               {items.map((a, itemIndex) => {
+                if ('onlineDuo' in a) {
+                  const href = `/${locale}/play/${a.slug}`;
+                  const facts = [
+                    [t.card.duration, bell.time[locale]], [t.card.team, bell.team[locale]],
+                    [t.card.difficulty, t.difficulty[a.difficulty]], [t.catalog.theme, t.themes[a.theme]],
+                  ] as const;
+                  return (
+                    <article key={a.slug} className="av-story" aria-labelledby="t-marktbel">
+                      <figure className="av-photo">
+                        <div className="av-frame">
+                          <PhotoImage id="arnhem-korenmarkt" locale={locale} sizes="100vw" priority={groupIndex === 0 && itemIndex === 0} />
+                        </div>
+                        <PhotoCaption id="arnhem-korenmarkt" locale={locale} template={credit} className="tp-wrap" />
+                      </figure>
+                      <div className="av-body tp-wrap">
+                        <div className="av-info">
+                          <p className="av-dateline"><PlaceMark />{bell.tag[locale]}</p>
+                          <h3 id="t-marktbel" className="av-title"><Link href={href}>{a.title[locale]}</Link></h3>
+                          <p className="av-hook">{a.tagline[locale]}</p>
+                          <p className="av-more"><Link className="tp-btn" href={href}>{bell.start[locale]}<Arrow /></Link></p>
+                        </div>
+                        <div className="av-facts">
+                          <dl>
+                            {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+                            <div className="av-wide"><dt>{t.card.languages}</dt><dd>{languageList(locales, locale)}</dd></div>
+                            <div className="av-wide av-priceRow"><dt>{t.adventure.price}</dt><dd><strong>{bell.free[locale]}</strong></dd></div>
+                          </dl>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                }
                 const p = getPresentation(a.slug);
                 const photo = p.homePhoto ?? p.photo;
                 const href = `/${locale}/adventures/${a.slug}`;

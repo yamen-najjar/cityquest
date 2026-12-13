@@ -10,8 +10,34 @@ import type { Dictionary } from '@/i18n/dictionary';
 import { gradeWithPack, type AnswerPack } from '@/lib/engine/answer-pack';
 import { askWorker, type Step } from '@/lib/warm-page';
 
-type Props = { locale: Locale; pack: AnswerPack; offline: Dictionary['game']['offline']; back: string };
+type Props = { nextTitle?: string; locale: Locale; pack: AnswerPack; offline: Dictionary['game']['offline']; back: string };
 const stalls = ['flowers', 'bread', 'cheese'];
+
+function NextCase({ locale, title }: { locale: Locale; title: string }) {
+  const [online, setOnline] = useState(false);
+  useEffect(() => {
+    const refresh = () => setOnline(navigator.onLine);
+    refresh();
+    window.addEventListener('online', refresh);
+    window.addEventListener('offline', refresh);
+    return () => {
+      window.removeEventListener('online', refresh);
+      window.removeEventListener('offline', refresh);
+    };
+  }, []);
+  return (
+    <aside className="space-y-3 border-t border-gold/30 pt-5">
+      <h3 className="eyebrow">{bell.next[locale]}</h3>
+      <p className="text-ivory-dim">{bell.nextNote[locale]}</p>
+      <div role="status">
+        {online ? (
+          <Link className="btn-gold max-w-full whitespace-normal text-center" prefetch={false}
+            href={`/${locale}/adventures/het-duivelshuis`}>{title}</Link>
+        ) : <p><strong>{title}</strong> · {bell.reconnect[locale]}</p>}
+      </div>
+    </aside>
+  );
+}
 
 function Download({ t }: { t: Props['offline'] }) {
   const [state, set] = useState<'idle' | 'ready' | 'preparing' | 'failed'>('idle');
@@ -40,7 +66,7 @@ function Download({ t }: { t: Props['offline'] }) {
   );
 }
 
-export function MarketBell({ locale, pack, offline, back }: Props) {
+export function MarketBell({ locale, pack, offline, back, nextTitle }: Props) {
   const key = 'cityquest:mini:' + pack.version;
   const [solo, setSolo] = useState(-1);
   const [storage, setStorage] = useState(true);
@@ -172,6 +198,7 @@ export function MarketBell({ locale, pack, offline, back }: Props) {
         <section className="card space-y-5 p-6">
           <h2 ref={title} tabIndex={-1} className="text-3xl text-gold">{bell.end[locale]}</h2>
           <p>{bell.reveal[locale]}</p>
+          {nextTitle && <NextCase locale={locale} title={nextTitle} />}
           {!room && <button className="btn-ghost" onClick={() => advance(0)}>{bell.again[locale]}</button>}
         </section>
       )}

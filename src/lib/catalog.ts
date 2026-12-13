@@ -1,18 +1,22 @@
 import type { Adventure, Difficulty, GroupType, Theme } from '@/content/types';
 import { normalizeAnswer } from './engine/normalize';
 
+// A catalog entry does not need the eight-chapter engine's inventory, endings or payment fields.
+export type Listing = Pick<Adventure, 'slug' | 'city' | 'title' | 'tagline' | 'theme' | 'difficulty' | 'durationMinutes' | 'groupTypes' | 'teamSize'>;
+type Audience = GroupType | 'solo' | 'duo';
+
 export interface CatalogFilters {
   q?: string;
   city?: string;
   theme?: Theme;
   duration?: 'short' | 'medium' | 'long';
   difficulty?: Difficulty;
-  group?: GroupType;
+  group?: Audience;
 }
 
 const themes: Theme[] = ['mystery', 'treasure', 'escape', 'detective'];
 const difficulties: Difficulty[] = ['easy', 'medium', 'hard'];
-const groups: GroupType[] = ['friends', 'family', 'couples', 'corporate'];
+const groups: Audience[] = ['solo', 'duo', 'friends', 'family', 'couples', 'corporate'];
 const durations = ['short', 'medium', 'long'] as const;
 
 /** Reads filters from a query string, dropping anything that is not a known value. */
@@ -32,7 +36,7 @@ export function parseFilters(sp: Record<string, string | string[] | undefined>):
   };
 }
 
-function inDuration(a: Adventure, d: CatalogFilters['duration']): boolean {
+function inDuration(a: Listing, d: CatalogFilters['duration']): boolean {
   if (!d) return true;
   const { min, max } = a.durationMinutes;
   if (d === 'short') return min <= 90;
@@ -44,16 +48,23 @@ function inDuration(a: Adventure, d: CatalogFilters['duration']): boolean {
  * Search matches the title and tagline in every language, plus extra terms the page supplies (city and
  * theme names in every language), so "Heidelberg Mystery" or "هايدلبرغ" both find the demo.
  */
-export function filterAdventures(list: Adventure[], f: CatalogFilters, extraTerms: (a: Adventure) => string[] = () => []): Adventure[] {
+export function filterAdventures<T extends Listing>(list: readonly T[], f: CatalogFilters, extraTerms: (a: T) => string[] = () => []): T[] {
   const words = (f.q ?? '').split(/\s+/).map(normalizeAnswer).filter(Boolean);
   return list.filter((a) => {
     if (f.city && a.city !== f.city) return false;
     if (f.theme && a.theme !== f.theme) return false;
     if (f.difficulty && a.difficulty !== f.difficulty) return false;
-    if (f.group && !a.groupTypes.includes(f.group)) return false;
+    if (f.group === 'solo') {
+      if (a.teamSize.min > 1) return false;
+    } else if (f.group === 'duo') {
+      if (!('onlineDuo' in a && a.onlineDuo)) return false;
+    } else if (f.group && !a.groupTypes.includes(f.group)) return false;
     if (!inDuration(a, f.duration)) return false;
     if (words.length) {
-      const hay = [...Object.values(a.title), ...Object.values(a.tagline), ...extraTerms(a)].map(normalizeAnswer);
+      // A whole-field answer normalisation drops leading articles (e.g. "Die"). Also
+      // index individual words so a pasted full title matches in every language.
+      const hay = [...Object.values(a.title), ...Object.values(a.tagline), ...extraTerms(a)]
+        .flatMap((text) => [text, ...text.split(/\s+/)]).map(normalizeAnswer);
       // Every word must appear somewhere.
       if (!words.every((w) => hay.some((h) => h.includes(w)))) return false;
     }

@@ -1,10 +1,11 @@
+import { bell } from '@/content/marktbel';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CitySchematic } from '@/components/CitySchematic';
 import { Arrow } from '@/components/Marks';
 import { PhotoCaption, PhotoImage } from '@/components/Photo';
-import { adventuresIn } from '@/content/adventures';
+import { listingsIn } from '@/lib/listings';
 import { cities } from '@/content/cities';
 import { getCityPresentation } from '@/content/presentation';
 import { isLocale } from '@/i18n/config';
@@ -69,7 +70,7 @@ export default async function CitiesPage({ params, searchParams }: Props) {
         <div>
           {list.length === 0 && <p className="ct-none">{t.cities.noResults}</p>}
           {list.map((c, index) => {
-            const advs = adventuresIn(c.slug);
+            const advs = listingsIn(c.slug);
             const pres = getCityPresentation(c.slug);
             const href = `/${locale}/cities/${c.slug}`;
             const status = [
@@ -99,7 +100,14 @@ export default async function CitiesPage({ params, searchParams }: Props) {
                   <p className="ct-city__status">{status}</p>
                   <p className="ct-city__intro">{c.intro[locale]}</p>
                   <ul className="ct-lines">
-                    {advs.map((a) => (
+                    {advs.map((a) => 'onlineDuo' in a ? (
+                      <li key={a.slug}>
+                        <Link href={`/${locale}/play/${a.slug}`}>
+                          <span className="ct-lines__t">{a.title[locale]}</span>
+                          <span className="ct-lines__m">{bell.tag[locale]} · {bell.team[locale]}</span>
+                        </Link>
+                      </li>
+                    ) : (
                       <li key={a.slug}>
                         <Link href={`/${locale}/adventures/${a.slug}`}>
                           <span className="ct-lines__t">{a.title[locale]}</span>

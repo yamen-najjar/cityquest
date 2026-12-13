@@ -22,13 +22,10 @@ const en = {
     banner: 'Prototype: the demo adventure uses simulated checkpoints and is free to play. Purchases are not available yet.',
   },
   home: {
-    heroTitle: 'A detective story you play where it happens.',
-    heroSub: '{n} places in {cities}, {min} to {max} minutes on foot, one phone for the whole team.',
+    heroTitle: 'Who took the market bell?',
     citiesOr: '{a} or {b}',
-    heroWhen: 'where the demo begins',
-    heroStories: 'or look at the stories first',
-    messageAria: 'The first message from {name}',
-    storiesTitle: 'Choose a case',
+    heroStories: 'Browse longer cases',
+    storiesTitle: 'Longer cases',
     storiesLead:
       'Every case has {n} chapters. The phone sends your team from place to place, and at the end you accuse someone, with proof.',
     readCase: 'Read the case',
@@ -140,7 +137,7 @@ const en = {
   },
   themes: { mystery: 'Mystery', treasure: 'Treasure hunt', escape: 'Outdoor escape', detective: 'Detective' },
   difficulty: { easy: 'Easy', medium: 'Medium', hard: 'Hard' },
-  groups: { friends: 'Friends', family: 'Families', couples: 'Couples', corporate: 'Companies' },
+  groups: { solo: 'Solo', duo: 'Online duo', friends: 'Friends', family: 'Families', couples: 'Couples', corporate: 'Companies' },
   card: {
     duration: 'Duration',
     distance: 'Walking distance',

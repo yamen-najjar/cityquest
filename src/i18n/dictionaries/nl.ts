@@ -24,13 +24,10 @@ const nl: Dictionary = {
     banner: 'Prototype: het demo-avontuur gebruikt gesimuleerde controlepunten en is gratis te spelen. Aankopen zijn nog niet beschikbaar.',
   },
   home: {
-    heroTitle: 'Een detectiveverhaal dat je speelt op de plek waar het gebeurt.',
-    heroSub: '{n} plekken in {cities}, {min} tot {max} minuten onderweg, één telefoon voor het hele team.',
+    heroTitle: 'Wie nam de marktbel mee?',
     citiesOr: '{a} of {b}',
-    heroWhen: 'het begin van de demo',
-    heroStories: 'of bekijk eerst de verhalen',
-    messageAria: 'Het eerste bericht van {name}',
-    storiesTitle: 'Kies een zaak',
+    heroStories: 'Bekijk de langere zaken',
+    storiesTitle: 'Langere zaken',
     storiesLead:
       'Elke zaak heeft {n} hoofdstukken. De telefoon stuurt je team van plek naar plek, en aan het eind wijs je met bewijs iemand aan.',
     readCase: 'Lees de zaak',
@@ -143,7 +140,7 @@ const nl: Dictionary = {
   },
   themes: { mystery: 'Mysterie', treasure: 'Speurtocht', escape: 'Buiten-escape', detective: 'Detective' },
   difficulty: { easy: 'Makkelijk', medium: 'Gemiddeld', hard: 'Moeilijk' },
-  groups: { friends: 'Vrienden', family: 'Gezinnen', couples: 'Stellen', corporate: 'Bedrijven' },
+  groups: { solo: 'Alleen', duo: 'Online duo', friends: 'Vrienden', family: 'Gezinnen', couples: 'Stellen', corporate: 'Bedrijven' },
   card: {
     duration: 'Duur',
     distance: 'Wandelafstand',

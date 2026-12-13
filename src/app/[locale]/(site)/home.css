@@ -184,3 +184,15 @@
   @media (max-width: 760px) {
     [dir='rtl'] .hm-he::before { background: linear-gradient(to top, rgba(18,25,34,1) 0%, rgba(18,25,34,0.55) 45%, rgba(18,25,34,0.2) 100%); }
   }
+
+/* The short case has a named action, including longer German and Arabic labels. */
+.hm-hero-actions .tp-btn { max-width: 100%; padding-block: 12px; line-height: 1.35; }
+.hm-hero-actions .tp-btn span, .hm-he__who { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .hm-he { padding-block-start: clamp(104px, 30vw, 175px); }
+  .hm-hero-actions { margin-block-start: 20px; }
+  .hm-he__inner { gap: 24px; }
+}
+.hm-bell-plan { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-block-start: 20px; }
+.hm-bell-plan span { display: grid; justify-items: center; padding: 8px 0; border: 1px solid var(--rule-strong); border-radius: 6px; font-size: 1.65rem; font-weight: 650; }
+.hm-bell-plan small { font-size: .75rem; color: var(--amber); font-variant-numeric: tabular-nums; }

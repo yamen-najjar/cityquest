@@ -1,3 +1,4 @@
+import { getAdventure } from '@/content/adventures';
 import { notFound } from 'next/navigation';
 import { MarketBell } from '@/components/marktbel/MarketBell';
 import { bellPack } from '@/content/marktbel.server';
@@ -14,5 +15,6 @@ export default async function Mini({ params }: Props) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = getDictionary(locale);
-  return <MarketBell locale={locale} pack={await bellPack()} offline={t.game.offline} back={t.cities.back} />;
+  const next = getAdventure('het-duivelshuis');
+  return <MarketBell nextTitle={next?.title[locale]} locale={locale} pack={await bellPack()} offline={t.game.offline} back={t.cities.back} />;
 }

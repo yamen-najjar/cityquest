@@ -1,10 +1,16 @@
 # De verdwenen marktbel
 
-De Arnhem-pagina en de ongefilterde catalogus tonen de gratis mini-zaak apart van de lange avonturen.
+Kies **Speel De verdwenen marktbel** op de startpagina. De zaak staat ook in het stedenoverzicht,
+op de Arnhem-pagina en in de catalogus. Filter op Arnhem, Detective, Tot 90 min en Makkelijk.
+**Alleen** omvat alle zaken voor één speler. **Online duo** toont uitsluitend zaken met twee
+gekoppelde toestellen. De mini-zaak is ook geschikt voor twee vrienden, gezinsleden of een stel.
 Open `/nl/play/marktbel`. De Korenmarkt is het decor; de kramen, prijzen, personen en gebeurtenissen
 zijn fictief. Er is geen fysieke route nodig. Meet met proefspelers of de beoogde 15–20 minuten kloppen.
 De rechtstreekse solo-download bewaart pagina en spelbestanden. Heropen exact dezelfde taal en URL in
 dezelfde browser. Solovoortgang blijft op het toestel. Er is geen koppeling aan een account.
+Na de afloop verwijst **Volgende zaak** naar de informatiepagina van Het Duivelshuis-geheim in
+dezelfde taal. Offline blijft opnieuw spelen beschikbaar. Na herstel van de verbinding verschijnt
+de link vanzelf. De langere demo gebruikt gesimuleerde controlepunten en is geen geteste wandelroute.
 
 ## Samen spelen (online proef)
 

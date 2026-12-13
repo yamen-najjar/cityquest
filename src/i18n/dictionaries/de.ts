@@ -25,13 +25,10 @@ const de: Dictionary = {
       'Prototyp: Das Demo-Abenteuer nutzt simulierte Kontrollpunkte und ist kostenlos. Käufe sind noch nicht verfügbar.',
   },
   home: {
-    heroTitle: 'Eine Detektivgeschichte, die du dort spielst, wo sie geschieht.',
-    heroSub: '{n} Orte in {cities}, {min} bis {max} Minuten unterwegs, ein Telefon für das ganze Team.',
+    heroTitle: 'Wer nahm die Marktglocke mit?',
     citiesOr: '{a} oder {b}',
-    heroWhen: 'der Anfang der Demo',
-    heroStories: 'oder sieh dir zuerst die Geschichten an',
-    messageAria: 'Die erste Nachricht von {name}',
-    storiesTitle: 'Wähle einen Fall',
+    heroStories: 'Längere Fälle entdecken',
+    storiesTitle: 'Längere Fälle',
     storiesLead:
       'Jeder Fall hat {n} Kapitel. Das Telefon schickt dein Team von Ort zu Ort, und am Ende beschuldigst du mit Beweisen jemanden.',
     readCase: 'Den Fall lesen',
@@ -145,7 +142,7 @@ const de: Dictionary = {
   },
   themes: { mystery: 'Mystery', treasure: 'Schnitzeljagd', escape: 'Outdoor-Escape', detective: 'Detektiv' },
   difficulty: { easy: 'Leicht', medium: 'Mittel', hard: 'Schwer' },
-  groups: { friends: 'Freunde', family: 'Familien', couples: 'Paare', corporate: 'Firmen' },
+  groups: { solo: 'Allein', duo: 'Online-Duo', friends: 'Freunde', family: 'Familien', couples: 'Paare', corporate: 'Firmen' },
   card: {
     duration: 'Dauer',
     distance: 'Gehstrecke',
