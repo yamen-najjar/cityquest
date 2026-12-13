@@ -202,7 +202,7 @@ export function MarketBell({ locale, pack, offline, back, nextTitle }: Props) {
           {!room && <button className="btn-ghost" onClick={() => advance(0)}>{bell.again[locale]}</button>}
         </section>
       )}
-      {!room && <Download t={offline} />}
+      {!room && process.env.NEXT_PUBLIC_CQ_STAGE !== 'private' && <Download t={offline} />}
     </main>
   );
 }

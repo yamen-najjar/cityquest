@@ -30,7 +30,8 @@ export function useDuo(locale: Locale) {
     }
     try {
       const res = await fetch('/api/marktbel', {
-        method: 'POST', credentials: 'omit', cache: 'no-store', signal: controller.signal,
+        // Only staging needs the browser's HTTP auth. Its proxy strips that header before Next.
+        method: 'POST', credentials: process.env.NEXT_PUBLIC_CQ_STAGE ? 'same-origin' : 'omit', cache: 'no-store', signal: controller.signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action, token: token.current, ...extra }),
       });

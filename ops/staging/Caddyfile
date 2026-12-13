@@ -1,0 +1,15 @@
+# Import this one site into the existing Caddyfile. Replace the exact host.
+preview.example.invalid {
+	route {
+		header >X-Robots-Tag "noindex, nofollow, noarchive"
+		header >Cache-Control "private, no-store"
+		basic_auth {
+			import /etc/caddy/cityquest-testers
+		}
+		reverse_proxy 127.0.0.1:3180 {
+			header_up -Authorization
+			header_up -Proxy-Authorization
+			header_up -X-Real-IP
+		}
+	}
+}

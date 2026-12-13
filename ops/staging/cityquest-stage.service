@@ -1,0 +1,27 @@
+[Unit]
+Description=CityQuest isolated staging (one Next.js server)
+After=network.target
+
+[Service]
+Type=simple
+User=cityquest-stage
+Group=cityquest-stage
+WorkingDirectory=/srv/cityquest-stage/current
+ExecStart=/usr/bin/node ops/staging/stage.mjs start
+Restart=on-failure
+RestartSec=5
+KillMode=control-group
+TimeoutStopSec=30
+UMask=0027
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/srv/cityquest-stage/current/.next/cache
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

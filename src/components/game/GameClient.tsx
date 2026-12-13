@@ -71,7 +71,7 @@ export function GameClient({ adventure: base, locale, cityName, t, achievements,
   const ctx = useMemo(() => contextOf(a), [a]);
   const [three, setThree] = use3D();
   // Gets the adventure ready for play without reception, and tells when there is none.
-  const offlineSupport = useOfflineSupport(base, offlineEnabled);
+  const offlineSupport = useOfflineSupport(base, offlineEnabled && process.env.NEXT_PUBLIC_CQ_STAGE !== 'private');
   const [viewing, setViewing] = useState<string | null>(null);
   // The save as last written, for writes that cannot wait for a render (the page being closed).
   const latest = useRef<Progress | null>(null);
