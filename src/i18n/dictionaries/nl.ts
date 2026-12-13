@@ -26,6 +26,7 @@ const nl: Dictionary = {
   home: {
     heroTitle: 'Wie nam de marktbel mee?',
     citiesOr: '{a} of {b}',
+    resume: 'Speel verder',
     heroStories: 'Bekijk de langere zaken',
     storiesTitle: 'Langere zaken',
     storiesLead:

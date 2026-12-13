@@ -42,6 +42,19 @@ Na de afloop verwijst **Volgende zaak** naar de informatiepagina van Het Duivels
 dezelfde taal. Offline blijft opnieuw spelen beschikbaar. Na herstel van de verbinding verschijnt
 de link vanzelf. De langere demo gebruikt gesimuleerde controlepunten en is geen geteste wandelroute.
 
+## Speel verder vanaf de startpagina
+
+Na een solostart toont **Speel verder** alleen de titel van de laatst bewaarde, onafgemaakte zaak.
+De knop gaat in één keer naar de puzzel of het hoofdstuk, in de taal van de startpagina.
+Een account is niet nodig. De naam van het team, antwoorden en notities komen niet op de startpagina.
+Afgeronde of verloren zaken tellen niet mee. Een oude Marktbel-stand zonder tijdstip komt alleen in
+aanmerking als er geen recentere gedateerde zaak is. De gewone startknop en andere zaken blijven staan.
+
+**Speel verder** opent bij de Marktbel uitdrukkelijk de solostand. Een bestaand duo blijft apart
+bewaard: kies **Terug naar duo** of open de normale mini-zaak. Offline verschijnt de snelkoppeling
+alleen voor een beschikbare download in die taal. Een download slaat niet automatisch de startpagina
+op; bewaar voor onderweg ook het adres van de spelpagina zelf.
+
 ## Samen spelen (online proef)
 
 1. Open op beide toestellen dezelfde vertrouwde HTTPS-installatie, met één draaiend Next.js-proces.

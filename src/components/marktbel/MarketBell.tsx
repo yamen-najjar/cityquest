@@ -8,7 +8,8 @@ import { bell, puzzles, duo } from '@/content/marktbel';
 import { locales, localeNames, type Locale } from '@/i18n/config';
 import type { Dictionary } from '@/i18n/dictionary';
 import { gradeWithPack, type AnswerPack } from '@/lib/engine/answer-pack';
-import { askWorker, type Step } from '@/lib/warm-page';
+import { miniKey, parseMini } from '@/lib/marktbel-solo';
+import { askWorker, recordDownload, type Step } from '@/lib/warm-page';
 
 type Props = { nextTitle?: string; locale: Locale; pack: AnswerPack; offline: Dictionary['game']['offline']; back: string };
 const stalls = ['flowers', 'bread', 'cheese'];
@@ -39,7 +40,7 @@ function NextCase({ locale, title }: { locale: Locale; title: string }) {
   );
 }
 
-function Download({ t }: { t: Props['offline'] }) {
+function Download({ t, version }: { t: Props['offline']; version: string }) {
   const [state, set] = useState<'idle' | 'ready' | 'preparing' | 'failed'>('idle');
   const [progress, report] = useState<Step>();
   async function save() {
@@ -52,7 +53,9 @@ function Download({ t }: { t: Props['offline'] }) {
       ]);
       if (!registration?.active || !navigator.onLine) return set('failed');
       const result = await askWorker(registration.active, [], report);
-      set(result.ok && result.files?.length ? 'ready' : 'failed');
+      if (!result.ok || !result.files?.length) return set('failed');
+      recordDownload(location.pathname, version, result.files);
+      set('ready');
     } catch { set('failed'); }
   }
   return (
@@ -67,7 +70,7 @@ function Download({ t }: { t: Props['offline'] }) {
 }
 
 export function MarketBell({ locale, pack, offline, back, nextTitle }: Props) {
-  const key = 'cityquest:mini:' + pack.version;
+  const key = miniKey(pack.version);
   const [solo, setSolo] = useState(-1);
   const [storage, setStorage] = useState(true);
   const [message, setMessage] = useState('');
@@ -76,8 +79,8 @@ export function MarketBell({ locale, pack, offline, back, nextTitle }: Props) {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(key);
-      if (saved && /^[0-3]$/.test(saved)) setSolo(Number(saved));
+      const saved = parseMini(localStorage.getItem(key));
+      if (saved) setSolo(saved.step);
     } catch { setStorage(false); }
   }, [key]);
 
@@ -92,7 +95,7 @@ export function MarketBell({ locale, pack, offline, back, nextTitle }: Props) {
 
   function advance(next: number) {
     setSolo(next);
-    try { localStorage.setItem(key, String(next)); } catch { setStorage(false); }
+    try { localStorage.setItem(key, JSON.stringify({ step: next, lastActiveAt: Date.now() })); } catch { setStorage(false); }
   }
 
   async function submit(guess: string) {
@@ -216,7 +219,7 @@ export function MarketBell({ locale, pack, offline, back, nextTitle }: Props) {
           {!room && <button className="btn-ghost" onClick={() => advance(0)}>{bell.again[locale]}</button>}
         </section>
       )}
-      {!room && !restoring && process.env.NEXT_PUBLIC_CQ_STAGE !== 'private' && <Download t={offline} />}
+      {!room && !restoring && process.env.NEXT_PUBLIC_CQ_STAGE !== 'private' && <Download t={offline} version={pack.version} />}
     </main>
   );
 }

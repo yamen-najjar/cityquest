@@ -24,6 +24,7 @@ const en = {
   home: {
     heroTitle: 'Who took the market bell?',
     citiesOr: '{a} or {b}',
+    resume: 'Continue playing',
     heroStories: 'Browse longer cases',
     storiesTitle: 'Longer cases',
     storiesLead:

@@ -27,6 +27,7 @@ const de: Dictionary = {
   home: {
     heroTitle: 'Wer nahm die Marktglocke mit?',
     citiesOr: '{a} oder {b}',
+    resume: 'Weiterspielen',
     heroStories: 'Längere Fälle entdecken',
     storiesTitle: 'Längere Fälle',
     storiesLead:

@@ -2,6 +2,7 @@ import Image from 'next/image';
 import { Fragment } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { ContinueCase } from '@/components/ContinueCase';
 import { NewsletterForm } from '@/components/NewsletterForm';
 import { CreditLine, PhotoCaption, PhotoImage } from '@/components/Photo';
 import { RouteSchematic } from '@/components/RouteSchematic';
@@ -85,6 +86,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               {t.home.heroTitle}
             </h1>
             <p className="hm-hero-sub">{bell.invitation[locale]}</p>
+            <ContinueCase locale={locale} label={t.home.resume} catalogue={[
+              { slug: 'marktbel', title: bell.title[locale], chapters: [] },
+              ...adventures.filter(a => a.isDemo && a.languages.includes(locale)).map(a => ({
+                slug: a.slug, title: a.title[locale], chapters: a.chapters.map(c => c.id),
+              })),
+            ]} />
             <div className="hm-hero-actions">
               <Link className="tp-btn" href={`/${locale}/play/marktbel`}>
                 <span>{bell.action[locale]}</span>

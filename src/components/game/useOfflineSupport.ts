@@ -3,13 +3,11 @@
 // Gets a game ready for play without reception, while there still is reception: stores the answer pack,
 // sends any answers solved offline earlier, and makes sure the page, its lazily loaded modules and the
 // adventure's files are in the service worker's caches. The manual option also works with data saver.
-import { askWorker, type Manifest, type Step, type WarmResult } from '@/lib/warm-page';
+import { askWorker, retained, recordDownload, type Step, type WarmResult } from '@/lib/warm-page';
 import { useEffect, useRef, useState } from 'react';
 import type { Adventure } from '@/content/types';
 import { flushQueue, loadUsablePack, refreshPack } from '@/lib/engine/answer-client';
 import { hardwareWebGL, webglAvailable } from '../three/support';
-
-const READY_PREFIX = 'cityquest:offline-ready:';
 
 const online = () => typeof navigator === 'undefined' || navigator.onLine !== false;
 
@@ -79,20 +77,6 @@ declare global {
   }
 }
 
-// A marker alone can outlive browser storage eviction. Check the actual files for this language.
-async function retained(key: string, version: string) {
-  try {
-    const saved = JSON.parse(localStorage.getItem(key) ?? 'null');
-    if (saved?.version !== version || !saved.files?.length) return false;
-    const files: Manifest = saved.files;
-    if (!files.some(([url]) => url === location.pathname)) return false;
-    const hits = await Promise.all(files.map(([url, cacheName]) => caches.match(url, { cacheName, ignoreVary: true })));
-    return hits.every(Boolean);
-  } catch {
-    return false;
-  }
-}
-
 export function useOfflineSupport(a: Adventure, enabled = true) {
   const slug = a.slug;
   const [offline, setOffline] = useState(false);
@@ -104,7 +88,7 @@ export function useOfflineSupport(a: Adventure, enabled = true) {
   useEffect(() => {
     if (!enabled) return;
     let generation = 0;
-    const key = READY_PREFIX + location.pathname;
+    const path = location.pathname;
     setOffline(!online());
 
     async function prepare(manual = false) {
@@ -125,7 +109,7 @@ export function useOfflineSupport(a: Adventure, enabled = true) {
         }
         if (!pack || refresh === 'unavailable') return update('failed');
         if (!online() || (!manual && lowData())) {
-          if (await retained(key, pack.version)) return update('ready');
+          if (await retained(path, pack.version)) return update('ready');
           if (!online()) return update('failed');
         }
         const registration = await Promise.race([
@@ -141,7 +125,7 @@ export function useOfflineSupport(a: Adventure, enabled = true) {
         }
         // Give a first-time visitor a deliberate download action. Keep the existing automatic
         // fallback for people who simply leave the start screen open or start playing.
-        if (!manual && !(await retained(key, pack.version))) {
+        if (!manual && !(await retained(path, pack.version))) {
           await new Promise((resolve) => setTimeout(resolve, 8000));
         }
         if (!active()) return;
@@ -160,7 +144,7 @@ export function useOfflineSupport(a: Adventure, enabled = true) {
           return update('failed');
         }
         if (!active()) return;
-        localStorage.setItem(key, JSON.stringify({ version: pack.version, files: result.files }));
+        recordDownload(path, pack.version, result.files);
         update('ready');
       } catch {
         update('failed');

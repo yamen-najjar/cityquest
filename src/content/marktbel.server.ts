@@ -1,4 +1,5 @@
 import 'server-only';
+import { bellVersion } from '@/lib/marktbel-solo';
 import { hashValue, type AnswerPack } from '@/lib/engine/answer-pack';
 import { normalizeAnswer } from '@/lib/engine/normalize';
 
@@ -8,5 +9,5 @@ export const correctBell = (step: number, guess: string) => keys[step] === norma
 export async function bellPack(): Promise<AnswerPack> {
   const salt = crypto.randomUUID();
   const keysHashed = await Promise.all(keys.map(async (value, i) => [String(i), [await hashValue(salt, String(i), value)]]));
-  return { version: 'bell-1', salt, paid: false, keys: Object.fromEntries(keysHashed) };
+  return { version: bellVersion, salt, paid: false, keys: Object.fromEntries(keysHashed) };
 }

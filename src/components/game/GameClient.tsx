@@ -92,7 +92,9 @@ export function GameClient({ adventure: base, locale, cityName, t, achievements,
   // back into the game; a new visit first shows Continue / Start over.
   useEffect(() => {
     const saved = fit(store.load(a.slug));
-    setP(saved);
+    const resume = saved && !isFinished(saved) && location.hash === '#resume';
+    setP(resume ? reduce(saved, { type: 'tick', now: Date.now() }) : saved);
+    if (resume) setOnStart(false);
     setMutedState(isMuted());
     try {
       if (saved && window.sessionStorage.getItem(PLAYING_KEY) === a.slug) setOnStart(false);

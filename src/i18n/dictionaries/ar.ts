@@ -25,6 +25,7 @@ const ar: Dictionary = {
   home: {
     heroTitle: 'من أخذ جرس السوق؟',
     citiesOr: '{a} أو {b}',
+    resume: 'تابع اللعب',
     heroStories: 'تصفّح القضايا الأطول',
     storiesTitle: 'قضايا أطول',
     storiesLead: 'لكل قضية {n} فصول. يقود الهاتف فريقك من مكان إلى آخر، وفي النهاية تتّهم أحدهم ومعك الدليل.',
