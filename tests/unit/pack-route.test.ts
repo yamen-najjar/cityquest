@@ -1,3 +1,4 @@
+import { hashValue } from '@/lib/engine/answer-pack';
 // The pack endpoint: open for demos, owner-only for paid adventures, fail-closed, never cached.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -34,7 +35,10 @@ describe('GET /api/game/[slug]/pack', () => {
     expect(pack.version).toMatch(/^[0-9a-f]{16}$/);
     expect(typeof pack.salt).toBe('string');
     expect(Object.keys(pack.keys)).toContain('clockmaker');
-    expect(JSON.stringify(pack)).not.toContain('7347');
+    // A random salted SHA-256 digest can itself contain the four digits. Check the exact
+    // serialized value instead, and require the expected digest in the actual answer slot.
+    expect(JSON.stringify(pack)).not.toContain('"7347"');
+    expect(pack.keys.clockmaker).toEqual([await hashValue(pack.salt, 'clockmaker', '7347')]);
   });
 
   it('404s on an unknown adventure', async () => {
