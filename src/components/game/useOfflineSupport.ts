@@ -73,7 +73,7 @@ function seenUrls(a: Adventure): string[] {
 type Step = { done: number; total: number; loading?: boolean };
 type Manifest = [string, string][];
 export type WarmResult = { ok: boolean; cached?: number; failed?: number; bytes?: number; files?: Manifest };
-type Phase = 'idle' | 'preparing' | 'failed' | 'ready' | 'unsupported';
+type Phase = 'idle' | 'automatic' | 'preparing' | 'failed' | 'ready' | 'unsupported';
 
 function askWorker(worker: ServiceWorker, urls: string[], progress?: (step: Step) => void): Promise<WarmResult> {
   return new Promise((resolve) => {
@@ -158,7 +158,13 @@ export function useOfflineSupport(a: Adventure, enabled = true) {
           await askWorker(worker, []);
           return; // A page and pack alone are not a complete download.
         }
-        update('preparing');
+        // Give a first-time visitor a deliberate download action. Keep the existing automatic
+        // fallback for people who simply leave the start screen open or start playing.
+        if (!manual && !(await retained(key, pack.version))) {
+          await new Promise((resolve) => setTimeout(resolve, 8000));
+        }
+        if (!active()) return;
+        update(manual ? 'preparing' : 'automatic');
         await Promise.race([
           loadLazyParts(a, (progress) => { if (active()) setStep(progress); }),
           new Promise<never>((_, reject) => setTimeout(() => reject(new Error('download timeout')), 90_000)),

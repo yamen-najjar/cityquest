@@ -127,8 +127,8 @@ tests/e2e/                         Playwright
   stale-while-revalidate for photos and 3D files, viewed-only capped map tiles, and never touches `/api`,
   `/admin`, auth or other origins. The threat model is in `docs/SECURITY.md`. To check by hand: `npx next
   build && npx next start`, open the game with internet and bookmark its play URL. The start screen
-  prepares it automatically unless data saver or 2G is active. Choose **Download this adventure**
-  to override data saver, **Retry download** after an interruption, or **Check download** to refresh.
+  starts an automatic download after eight seconds unless data saver or 2G is active. Choose **Download this adventure**
+  to start immediately or override data saver, **Retry download** after an interruption, or **Check download** to refresh.
   The two phases count loaded components (including applicable 3D scenes) and checked cache entries,
   not bytes. Wait for the ready confirmation. Switch offline, close the tab and reopen the same URL
   in the same browser profile. New map tiles still need internet; browsers can evict saved data.

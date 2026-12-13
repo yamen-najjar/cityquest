@@ -270,6 +270,7 @@ const nl: Dictionary = {
       retry: 'Opnieuw proberen',
       verify: 'Download controleren',
       loading: 'Spelonderdelen laden: stap {n} van {total}',
+      automatic: 'Automatisch downloaden…',
       preparing: 'Spelbestanden voorbereiden…',
       progress: '{n} van {total} stappen gecontroleerd',
       failed: 'Download niet voltooid. Controleer je verbinding en vrije ruimte.',

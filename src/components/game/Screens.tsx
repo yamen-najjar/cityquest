@@ -39,6 +39,7 @@ export function StartScreen({
   const [name, setName] = useState('');
   const [players, setPlayers] = useState(2);
   const [mode, setMode] = useState<Mode>('classic');
+  const busy = support.phase === 'preparing' || support.phase === 'automatic';
   const resumeChapter = saved ? Math.min(saved.chapter + 1, a.chapters.length) : 1;
   // Only who the team meets in the first chapter: naming later characters would spoil the story.
   const firstChapter = a.chapters[0]?.id;
@@ -69,9 +70,10 @@ export function StartScreen({
                 {support.phase === 'ready' && <p data-testid="offline-ready">✓ {t.offline.ready}</p>}
                 {support.phase === 'failed' && <p>{t.offline.failed}</p>}
                 {support.phase === 'unsupported' && <p>{t.offline.unsupported}</p>}
+                {support.phase === 'automatic' && <p>{t.offline.automatic}</p>}
                 {support.phase === 'preparing' && <p>{t.offline.preparing}</p>}
               </div>
-              {support.phase === 'preparing' && (
+              {busy && (
                 <div>
                   <progress className="mt-2 w-full accent-gold" aria-label={t.offline.preparing}
                     value={support.step?.done} max={support.step?.total ?? 1} />
@@ -82,7 +84,7 @@ export function StartScreen({
                 <>
                   {!support.offline && (
                     <button type="button" className="min-h-11 font-semibold text-gold underline underline-offset-4 disabled:no-underline"
-                      disabled={support.phase === 'preparing'} onClick={support.download}>
+                      disabled={busy} onClick={support.download}>
                       {support.phase === 'failed' ? t.offline.retry : support.phase === 'ready' ? t.offline.verify : t.offline.download}
                     </button>
                   )}

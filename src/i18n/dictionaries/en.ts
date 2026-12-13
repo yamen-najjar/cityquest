@@ -266,6 +266,7 @@ const en = {
       retry: 'Retry download',
       verify: 'Check download',
       loading: 'Loading game components: step {n} of {total}',
+      automatic: 'Downloading automatically…',
       preparing: 'Preparing game files…',
       progress: '{n} of {total} steps verified',
       failed: 'Download incomplete. Check your connection and free space.',

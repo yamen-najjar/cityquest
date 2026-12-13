@@ -81,3 +81,13 @@ test('a missing file or private URL cannot be counted as a complete offline down
   expect(result.failed).toBe(1);
   expect(await page.evaluate(async () => !!(await caches.match('/api/game/het-duivelshuis/pack')))).toBe(false);
 });
+
+test('normal connection: a guest can start the download explicitly before automatic preparation', async ({ page }) => {
+  await page.goto(play);
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  const download = page.getByRole('button', { name: 'Download dit avontuur' });
+  await expect(download).toBeEnabled();
+  await download.click();
+  await expect(page.getByTestId('offline-ready')).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByRole('button', { name: 'Download controleren' })).toBeEnabled();
+});

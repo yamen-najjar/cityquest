@@ -272,6 +272,7 @@ const de: Dictionary = {
       retry: 'Erneut versuchen',
       verify: 'Download prüfen',
       loading: 'Spielinhalte laden: Schritt {n} von {total}',
+      automatic: 'Automatischer Download läuft…',
       preparing: 'Spieldateien werden vorbereitet…',
       progress: '{n} von {total} Schritten geprüft',
       failed: 'Download unvollständig. Prüfe Verbindung und Speicherplatz.',
