@@ -52,8 +52,19 @@ de link vanzelf. De langere demo gebruikt gesimuleerde controlepunten en is geen
    informatie buiten de app. Antwoorden gaan om de beurt: kaart, bewijs, kaart. Beide schermen tonen
    na elke oplossing dezelfde stap. De tweede speler kan een andere taal gebruiken.
 4. Zet één toestel kort offline. Controleer dat geen antwoorden namens het duo worden opgeslagen en
-   dat de laatste serverstap na herstel verschijnt. Herladen binnen hetzelfde tabblad werkt met
-   sessieopslag. **Beëindig voor beiden** sluit de kamer; solo-voortgang verandert niet.
+   dat de laatste serverstap na herstel verschijnt. Sluit het tabblad van één speler, laat de ander
+   verder spelen en open de mini-zaak opnieuw in hetzelfde browserprofiel en op dezelfde installatie.
+   De server bevestigt eerst de rol en de laatste stap. Zonder netwerk wordt opnieuw geprobeerd.
+5. **Beëindig voor beiden** sluit de kamer. **Vergeet duo in deze browser** wist na bevestiging
+   alleen je eigen herstelmogelijkheid; terugkeren met de gebruikte code kan niet. De ander kan de
+   kamer nog sluiten. Beide acties laten solo-voortgang intact.
+
+Gebruik een eigen browserprofiel: wie dat profiel gebruikt, kan het duo hervatten. Herstel vergt
+cookies en lokale opslag. Het werkt niet op een nieuw toestel, na wissen van sitegegevens of na het
+sluiten van alle privévensters. De browser bewaart alleen een niet-geheime verwijzing en de uiterste
+eindtijd in lokale opslag. De bijbehorende HttpOnly-cookie is beperkt tot de duo-API en vervalt op
+hetzelfde moment als de kamer. Offline vergeten verwijdert de verwijzing direct; de onbereikbare
+cookie vervalt vanzelf. Verlopen verwijzingen worden bij de volgende opening opgeruimd.
 
 Deze proef is geen gedistribueerde dienst: de kamer bestaat alleen in één serverproces en verloopt na
 45 minuten of bij een herstart. Een andere serverinstantie kent de kamer niet. Geen offline co-op.
@@ -61,6 +72,7 @@ Gesloten of verlopen kamers zijn niet meer toegankelijk. Verlopen data wordt bij
 opgeruimd. Kortstondige verzoeklimieten per client. Een limiet van 512 kamers voorkomt onbeperkte groei.
 De server bewaart willekeurige toegangssleutels en de huidige stap, geen spelersnamen, locatie of
 antwoordgeschiedenis. De koppelsleutel wordt eenmalig ingeruild voor een aparte rolgebonden sleutel.
-Sleutels reizen in POST-inhoud, niet in links; antwoorden zijn no-store. Log geen request bodies.
+Nieuwe pagina's gebruiken een rolgebonden SameSite=Strict-cookie; oudere versies gebruiken POST-inhoud.
+Nooit sleutels in links. Antwoorden zijn no-store. Log geen cookies, uitnodigingen of request bodies.
 Rolgebonden aanwijzingen zijn spelregels, geen geheimen: dezelfde fictieve inhoud bestaat in de soloversie.
 Voor gebruik op meerdere servers is een gedeelde opslag met atomaire voortgang en verval nodig.

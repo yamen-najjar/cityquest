@@ -81,8 +81,8 @@ export function MarketBell({ locale, pack, offline, back, nextTitle }: Props) {
     } catch { setStorage(false); }
   }, [key]);
 
-  const { room, update, error, paused, busy: pairing } = useDuo(locale);
-  const step = room ? (room.paired ? room.step : -1) : solo;
+  const { room, update, error, paused, restoring, available, temporary, forget, busy: pairing } = useDuo(locale);
+  const step = restoring ? -1 : room ? (room.paired ? room.step : -1) : solo;
   const myTurn = !room || turn(step) === room.role;
   const puzzle = puzzles[step];
   useEffect(() => {
@@ -114,7 +114,7 @@ export function MarketBell({ locale, pack, offline, back, nextTitle }: Props) {
       <div className="flex flex-wrap justify-between gap-3 text-gold">
         <Link href={`/${locale}/cities`}>{back}</Link>
         <div className="flex flex-wrap gap-3">{locales.map((l) =>
-          <a lang={l} key={l} href={`/${l}/play/marktbel`} aria-current={locale === l ? 'page' : undefined}
+          <a lang={l} key={l} href={`/${l}/play/marktbel${available ? '#solo' : ''}`} aria-current={locale === l ? 'page' : undefined}
             className={locale === l ? 'underline' : ''}>{localeNames[l]}</a>)}</div>
       </div>
       <header className="my-8">
@@ -125,10 +125,17 @@ export function MarketBell({ locale, pack, offline, back, nextTitle }: Props) {
       {!storage && <p role="status">{bell.storage[locale]}</p>}
       {error && <p role="alert">{error}</p>}
       {paused && <p role="alert">{duo.lost[locale]}</p>}
-      {!room ? (
+      {temporary && <p role="status">{duo.temporary[locale]}</p>}
+      {restoring && !paused && <p role="status">{duo.checking[locale]}</p>}
+      {available ? (
+        <button className="btn-ghost mb-6" onClick={() => {
+          history.replaceState(history.state, '', location.pathname);
+          location.reload();
+        }}>{duo.resume[locale]}</button>
+      ) : !room && !restoring ? (
         <details className="mb-6 rounded-xl border border-gold/40 p-4">
           <summary className="cursor-pointer py-2 font-semibold text-gold">{duo.title[locale]}</summary>
-          <p className="my-4">{duo.info[locale]}</p>
+          <p className="my-4">{duo.info[locale]} {duo.remember[locale]}</p>
           <button type="button" className="btn-gold" disabled={pairing} onClick={() => void update('create')}>{duo.create[locale]}</button>
           <form className="mt-4 flex flex-wrap items-end gap-3" onSubmit={(event) => {
             event.preventDefault();
@@ -143,20 +150,27 @@ export function MarketBell({ locale, pack, offline, back, nextTitle }: Props) {
         </details>
       ) : (
         <section className="mb-6 space-y-3 rounded-xl border border-gold/40 p-4">
-          <h2 className="text-xl">{duo.title[locale]}</h2>
-          <p>{duo.role[locale]}: <strong>{bell[room.role][locale]}</strong></p>
-          <div role="status">
-            {!room.paired ? (
-              <>
-                <p>{duo.wait[locale]} {duo.code[locale]}:</p>
-                <code className="select-all break-all text-xl text-gold" dir="ltr">{room.invite}</code>
-              </>
-            ) : puzzle ? <p>{duo.turn[locale]}: {bell[turn(step)][locale]}</p> : null}
-          </div>
-          <button className="btn-ghost" disabled={pairing || paused} onClick={() => void update('close')}>{duo.close[locale]}</button>
+          {room && <>
+            <h2 className="text-xl">{duo.title[locale]}</h2>
+            <p>{duo.role[locale]}: <strong>{bell[room.role][locale]}</strong></p>
+            <div role="status">
+              {!room.paired ? (
+                <>
+                  <p>{duo.wait[locale]} {duo.code[locale]}:</p>
+                  <code className="select-all break-all text-xl text-gold" dir="ltr">{room.invite}</code>
+                </>
+              ) : puzzle ? <p>{duo.turn[locale]}: {bell[turn(step)][locale]}</p> : null}
+            </div>
+            <button className="btn-ghost" disabled={pairing || paused} onClick={() => void update('close')}>{duo.close[locale]}</button>
+          </>}
+          <details>
+            <summary className="cursor-pointer py-2 text-gold">{duo.forget[locale]}</summary>
+            <p className="my-3">{duo.leave[locale]}</p>
+            <button type="button" className="btn-ghost" disabled={pairing} onClick={forget}>{duo.forget[locale]}</button>
+          </details>
         </section>
       )}
-      {step === -1 ? (
+      {restoring ? null : step === -1 ? (
         <section className="card p-6">
           <p className="mb-6 text-lg leading-relaxed">{bell.intro[locale]}</p>
           {!room && <button className="btn-gold" onClick={() => advance(0)}>{bell.start[locale]}</button>}
@@ -202,7 +216,7 @@ export function MarketBell({ locale, pack, offline, back, nextTitle }: Props) {
           {!room && <button className="btn-ghost" onClick={() => advance(0)}>{bell.again[locale]}</button>}
         </section>
       )}
-      {!room && process.env.NEXT_PUBLIC_CQ_STAGE !== 'private' && <Download t={offline} />}
+      {!room && !restoring && process.env.NEXT_PUBLIC_CQ_STAGE !== 'private' && <Download t={offline} />}
     </main>
   );
 }

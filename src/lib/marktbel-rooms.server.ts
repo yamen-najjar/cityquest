@@ -17,7 +17,7 @@ export function makeRooms() {
     else invites.delete(room.invite);
   }
   function view(room: Room, role: Role): View {
-    return { role, step: room.step, paired: !!room.evidence,
+    return { role, expires: room.expires, step: room.step, paired: !!room.evidence,
       ...(!room.evidence && role === 'map' ? { invite: room.invite } : {}) };
   }
   return (data: Record<string, unknown>, now = Date.now()): View | 'closed' | null => {
