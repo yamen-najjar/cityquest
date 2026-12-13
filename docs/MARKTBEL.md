@@ -1,5 +1,35 @@
 # De verdwenen marktbel
 
+## Lokale spelersproef op één computer
+
+1. Gebruik een schone projectkopie zonder eigen `.env`-bestanden, Node 20.9+ en geïnstalleerde
+   afhankelijkheden (eenmalig `npm ci` in een nieuwe kopie). Start vanuit de projectmap
+   `npm run pilot`. Dit bouwt en start de demo zonder accountinstellingen. Laat de terminal open.
+   Draai niet tegelijk de browsertests: die gebruiken dezelfde buildmap.
+2. Open [het observatieblad](marktbel-proefblad.html) lokaal in de browser. Print één A4 per ronde.
+   Gebruik een leeg, niet-gesynchroniseerd testprofiel. Open na **Ready** [de startpagina](http://127.0.0.1:3191/nl).
+   Voor duo: open hetzelfde adres ook in een **tweede, apart profiel** op deze computer. Zet de vensters
+   naast elkaar. Een tweede tab is geen apart profiel. Voor andere talen: vervang `/nl` door `/de`, `/en` of `/ar`.
+3. Lees alleen de opdracht op het blad voor. Begin met solo; gebruik voor een onafhankelijke duometing
+   andere spelers. Laat hen overleggen en om de beurt de computer bedienen. Gebruik de uitleg hieronder
+   alleen als ze erom vragen. Noteer hulp en stop de tijd vóór herstart of afsluiten.
+4. Kijk per spelvorm of nieuwe spelers zonder hulp de eindstreep halen. Vergelijk alleen ononderbroken,
+   voltooide eerste pogingen met het **streefbereik** van 15–20 minuten. Noteer afhakers en hulp apart:
+   een snelle speelduur bewijst niet dat het spel duidelijk was.
+5. Sluit de duokamer en verwijder na elke ronde uitsluitend de tijdelijke profielen (ook lokale spelopslag).
+   Stop de server na de laatste proef met **Ctrl+C**. De URL is alleen voor deze computer.
+
+### Technische controle buiten de meting
+
+Gebruik hiervoor aparte testprofielen. Solo: kies **Download dit avontuur**, wacht op de gereedmelding,
+zet in Chrome DevTools → Network het profiel op **Offline**, herlaad de spelpagina en speel uit.
+Controleer of opnieuw spelen beschikbaar is. Zet terug op **No throttling**: de volgende zaak moet
+verschijnen. Voor de duocontrole hieronder pas je dit alleen toe in het tweede venster.
+Schakel niet de wifi uit als test: de lokale server blijft bereikbaar. Dit is netwerksimulatie,
+geen echte telefoonproef. Registreer technische bevindingen los van de papieren speelduur.
+
+## Speluitleg voor de begeleider
+
 Kies **Speel De verdwenen marktbel** op de startpagina. De zaak staat ook in het stedenoverzicht,
 op de Arnhem-pagina en in de catalogus. Filter op Arnhem, Detective, Tot 90 min en Makkelijk.
 **Alleen** omvat alle zaken voor één speler. **Online duo** toont uitsluitend zaken met twee

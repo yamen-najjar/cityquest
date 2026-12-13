@@ -4,8 +4,10 @@ test('two isolated guests: pair once, take turns, reconnect, finish together and
   const second = await browser.newContext({ baseURL });
   try {
     const guest = await second.newPage();
-    await page.goto('/nl/play/marktbel');
-    await guest.goto('/en/play/marktbel');
+    await page.goto('/nl');
+    await page.locator('.hm-he a[href="/nl/play/marktbel"]').click();
+    await guest.goto('/en');
+    await guest.locator('.hm-he a[href="/en/play/marktbel"]').click();
     await page.getByText('Samen op twee toestellen').click();
     await page.getByRole('button', { name: 'Maak een duo' }).click();
     const code = await page.locator('code').innerText();

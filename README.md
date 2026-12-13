@@ -13,6 +13,11 @@ account.
 > Lumen, the Archive of the Seven Lanterns and all characters are fiction. Prices are **proposals**, and
 > nothing can be bought yet.
 
+## Local player pilot
+
+[De verdwenen marktbel](docs/MARKTBEL.md) · Solo or two browser profiles on one computer.
+Use `npm run pilot` in a clean checkout with dependencies installed. No account or VPS needed.
+
 ## What works today
 
 | Area | Status |

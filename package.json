@@ -5,6 +5,7 @@
   "description": "CityQuest - location-based mystery adventures. Phase 1 prototype.",
   "scripts": {
     "dev": "next dev",
+    "pilot": "node scripts/marktbel-pilot.mjs",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
