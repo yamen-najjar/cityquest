@@ -2,10 +2,8 @@
 
 // Gets a game ready for play without reception, while there still is reception: stores the answer pack,
 // sends any answers solved offline earlier, and makes sure the page, its lazily loaded modules and the
-// adventure's files are in the service worker's caches. Reports two things for the screen:
-//   offline  – there is no reception right now
-//   ready    – everything above is done on this device (a quiet line on the start screen)
-import { useEffect, useState } from 'react';
+// adventure's files are in the service worker's caches. The manual option also works with data saver.
+import { useEffect, useRef, useState } from 'react';
 import type { Adventure } from '@/content/types';
 import { flushQueue, loadUsablePack, refreshPack } from '@/lib/engine/answer-client';
 import { hardwareWebGL, webglAvailable } from '../three/support';
@@ -40,14 +38,21 @@ function lowData(): boolean {
 }
 
 /** Loads the lazy chunks (map, scanner, 3D) and, where 3D is shown, the 3D files the adventure uses, so the service worker sees them. */
-async function loadLazyParts(a: Adventure) {
+async function loadLazyParts(a: Adventure, report: (step: Step) => void) {
   // The chunks are small and always loaded, so a player who switches 3D on later still has them. The 3D
   // files are several megabytes: fetched only where the game would show 3D (see use3D).
   const jobs: Promise<unknown>[] = [import('./RealMap'), import('./QrScanner'), import('../three/Artifact3D'), import('../three/Lock3D'), import('../three/Map3D'), import('../three/cutscene/Cutscene3D')];
   if (wants3D()) {
-    jobs.push(import('../three/cutscene/preload').then((m) => Promise.allSettled(scenesOf(a).map((scene) => m.preloadScene(scene)))));
+    const preload = import('../three/cutscene/preload');
+    for (const scene of scenesOf(a)) {
+      if (scene) jobs.push(preload.then((m) => m.preloadScene(scene, true)));
+    }
   }
-  await Promise.allSettled(jobs);
+  let done = 0;
+  await Promise.all(jobs.map(async (job) => {
+    await job;
+    report({ done: ++done, total: jobs.length + 1, loading: true });
+  }));
 }
 
 /** Every same-origin file this page has loaded so far, plus any photo the adventure names. */
@@ -65,113 +70,135 @@ function seenUrls(a: Adventure): string[] {
   return [...urls];
 }
 
-export type WarmResult = { ok: boolean; cached?: number; failed?: number; bytes?: number };
+type Step = { done: number; total: number; loading?: boolean };
+type Manifest = [string, string][];
+export type WarmResult = { ok: boolean; cached?: number; failed?: number; bytes?: number; files?: Manifest };
+type Phase = 'idle' | 'preparing' | 'failed' | 'ready' | 'unsupported';
 
-function askWorker(worker: ServiceWorker, urls: string[]): Promise<WarmResult> {
+function askWorker(worker: ServiceWorker, urls: string[], progress?: (step: Step) => void): Promise<WarmResult> {
   return new Promise((resolve) => {
     const channel = new MessageChannel();
-    const timer = window.setTimeout(() => resolve({ ok: false }), 60_000);
-    channel.port1.onmessage = (e) => {
+    const finish = (result: WarmResult) => {
       window.clearTimeout(timer);
-      resolve(e.data as WarmResult);
+      channel.port1.close();
+      resolve(result);
     };
-    worker.postMessage({ type: 'warm', page: location.pathname, urls }, [channel.port2]);
+    const timer = window.setTimeout(() => finish({ ok: false }), 60_000);
+    channel.port1.onmessage = ({ data }) => {
+      if ('done' in data) progress?.(data);
+      else finish(data);
+    };
+    worker.postMessage({ type: 'warm', page: location.pathname, urls, progress: !!progress }, [channel.port2]);
   });
 }
 
-/** Exposed for the e2e test and for debugging: what the last warm-up cached. */
 declare global {
   interface Window {
     __cqWarm?: WarmResult;
   }
 }
 
-async function warmUp(a: Adventure): Promise<boolean> {
-  if (!('serviceWorker' in navigator) || process.env.NODE_ENV !== 'production') return false;
-  const registration = await navigator.serviceWorker.ready;
-  const worker = registration.active;
-  if (!worker) return false;
-  // First the page and what it has loaded so far (the worker may have taken over after those loads), then
-  // the lazy parts, then everything those added.
-  await askWorker(worker, lowData() ? [] : seenUrls(a));
-  if (lowData()) return true; // the pack and the page are on the device; the extras would cost data
-  await loadLazyParts(a);
-  const result = await askWorker(worker, seenUrls(a));
-  window.__cqWarm = result;
-  return result.ok;
+// A marker alone can outlive browser storage eviction. Check the actual files for this language.
+async function retained(key: string, version: string) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) ?? 'null');
+    if (saved?.version !== version || !saved.files?.length) return false;
+    const files: Manifest = saved.files;
+    if (!files.some(([url]) => url === location.pathname)) return false;
+    const hits = await Promise.all(files.map(([url, cacheName]) => caches.match(url, { cacheName, ignoreVary: true })));
+    return hits.every(Boolean);
+  } catch {
+    return false;
+  }
 }
 
-/** `enabled: false` (the admin preview) does nothing at all: no pack, no queue, no caching. */
-export function useOfflineSupport(a: Adventure, enabled = true): { offline: boolean; ready: boolean; hasPack: boolean } {
+export function useOfflineSupport(a: Adventure, enabled = true) {
   const slug = a.slug;
   const [offline, setOffline] = useState(false);
-  const [ready, setReady] = useState(false);
+  const [phase, setPhase] = useState<Phase>('idle');
+  const [step, setStep] = useState<Step | null>(null);
   const [hasPack, setHasPack] = useState(false);
+  const request = useRef<() => void>(() => {});
 
   useEffect(() => {
     if (!enabled) return;
-    let cancelled = false;
-    let warming = false;
+    let generation = 0;
+    const key = READY_PREFIX + location.pathname;
     setOffline(!online());
 
-    const marker = () => {
+    async function prepare(manual = false) {
+      const id = ++generation;
+      const active = () => id === generation;
+      const update = (value: Phase) => { if (active()) setPhase(value); };
+      setStep(null);
+      update(manual ? 'preparing' : 'idle');
       try {
-        return window.localStorage.getItem(READY_PREFIX + slug);
-      } catch {
-        return null;
-      }
-    };
-    const syncReady = async () => {
-      const pack = await loadUsablePack(slug);
-      if (cancelled) return;
-      setHasPack(!!pack);
-      setReady(!!pack && marker() === pack.version);
-    };
-    void syncReady();
-
-    async function prepare() {
-      if (!online() || warming) return;
-      warming = true;
-      try {
-        await refreshPack(slug);
-        void flushQueue(slug);
+        const refresh = online() ? await refreshPack(slug) : null;
+        if (!active()) return;
+        if (online()) void flushQueue(slug);
         const pack = await loadUsablePack(slug);
-        void syncReady();
-        if (!pack || cancelled) return;
-        if (marker() === pack.version) return;
-        // The worker may still be installing on the very first visit, or a request may stall: try a few times.
-        let warmed = false;
-        for (let attempt = 0; attempt < 3 && !warmed && !cancelled && online(); attempt++) {
-          if (attempt) await new Promise((r) => setTimeout(r, 3000 * attempt));
-          warmed = await warmUp(a);
+        if (!active()) return;
+        setHasPack(!!pack);
+        if (!('serviceWorker' in navigator) || !('caches' in window) || process.env.NODE_ENV !== 'production') {
+          return update('unsupported');
         }
-        if (warmed) {
-          try {
-            window.localStorage.setItem(READY_PREFIX + slug, pack.version);
-          } catch {
-            /* private mode: the line just does not show */
-          }
-          void syncReady();
+        if (!pack || refresh === 'unavailable') return update('failed');
+        if (!online() || (!manual && lowData())) {
+          if (await retained(key, pack.version)) return update('ready');
+          if (!online()) return update('failed');
         }
-      } finally {
-        warming = false;
+        const registration = await Promise.race([
+          navigator.serviceWorker.ready,
+          new Promise<null>((resolve) => setTimeout(() => resolve(null), 30_000)),
+        ]);
+        if (!active()) return;
+        const worker = registration?.active;
+        if (!worker) return update('failed');
+        if (!manual && lowData()) {
+          await askWorker(worker, []);
+          return; // A page and pack alone are not a complete download.
+        }
+        update('preparing');
+        await Promise.race([
+          loadLazyParts(a, (progress) => { if (active()) setStep(progress); }),
+          new Promise<never>((_, reject) => setTimeout(() => reject(new Error('download timeout')), 90_000)),
+        ]);
+        if (!active()) return;
+        const result = await askWorker(worker, seenUrls(a), (progress) => {
+          if (active()) setStep(progress);
+        });
+        if (!active()) return;
+        window.__cqWarm = result;
+        if (!online() || !result.ok || !result.files?.length || (await loadUsablePack(slug))?.version !== pack.version) {
+          return update('failed');
+        }
+        if (!active()) return;
+        localStorage.setItem(key, JSON.stringify({ version: pack.version, files: result.files }));
+        update('ready');
+      } catch {
+        update('failed');
       }
     }
 
+    request.current = () => void prepare(true);
     const onOnline = () => {
       setOffline(false);
       void prepare();
     };
-    const onOffline = () => setOffline(true);
+    const onOffline = () => {
+      setOffline(true);
+      void prepare();
+    };
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
     void prepare();
     return () => {
-      cancelled = true;
+      generation++;
+      request.current = () => {};
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
     };
   }, [a, slug, enabled]);
 
-  return { offline: enabled && offline, ready, hasPack };
+  return { enabled, offline: enabled && offline, phase, step, hasPack, download: () => request.current() };
 }

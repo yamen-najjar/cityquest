@@ -26,7 +26,7 @@ const ACTOR_MODELS: Partial<Record<ActorKind, ModelId>> = {
 const FIGURES: ActorKind[] = ['old-woman', 'woman', 'man', 'girl'];
 
 /** Starts fetching a scene's files; the promise settles when they have all arrived (or failed). */
-export function preloadScene(scene: Scene | undefined): Promise<unknown> {
+export function preloadScene(scene: Scene | undefined, strict = false): Promise<unknown> {
   if (!scene) return Promise.resolve();
   const set = SETS[scene.set];
   const jobs: Promise<unknown>[] = [hdri(set.hdri), ...set.surfaces.map((s) => surface(s)), ...set.models.map((m) => model(m))];
@@ -36,5 +36,6 @@ export function preloadScene(scene: Scene | undefined): Promise<unknown> {
     if (FIGURES.includes(a.kind)) jobs.push(surface('rough_linen'));
     if (a.kind === 'box') jobs.push(surface('dark_wooden_planks'));
   }
-  return Promise.allSettled(jobs);
+  // Background play is best-effort; an explicit offline download must know about a failed file.
+  return strict ? Promise.all(jobs) : Promise.allSettled(jobs);
 }

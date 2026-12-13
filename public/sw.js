@@ -113,6 +113,7 @@ async function cacheReferencedAssets(html, cache) {
       else await res.body?.cancel(); // an unread body keeps its connection busy
     }),
   );
+  return urls;
 }
 
 // ---- helpers ------------------------------------------------------------------------------------------
@@ -284,25 +285,28 @@ self.addEventListener('message', (event) => {
   const data = event.data;
   if (!data || data.type !== 'warm' || !event.ports[0]) return;
   const reply = (body) => event.ports[0].postMessage(body);
-  event.waitUntil(warm(data).then(reply, () => reply({ ok: false })));
+  event.waitUntil(warm(data, data.progress ? reply : () => {}).then(reply, () => reply({ ok: false })));
 });
 
-async function warm({ page, urls }) {
+async function warm({ page, urls }, report) {
   const stats = { ok: true, cached: 0, failed: 0, bytes: 0 };
   const pageUrl = new URL(page, self.location.origin);
+  const files = new Map();
   if (pageUrl.origin === self.location.origin && !PRIVATE_PATH.test(pageUrl.pathname)) {
     try {
       const pages = await caches.open(PAGES);
       const res = await background(pageUrl.pathname, { headers: { Accept: 'text/html' } });
-      if (res.ok && res.type === 'basic') {
+      if (res.ok && res.type === 'basic' && !res.redirected && res.headers.get('Content-Type')?.includes('text/html')) {
         await pages.put(pageUrl.pathname, res.clone());
-        await cacheReferencedAssets(await res.text(), await caches.open(STATIC));
+        // Include dependencies absent from Resource Timing (e.g. client-side navigation).
+        const referenced = await cacheReferencedAssets(await res.text(), await caches.open(STATIC));
+        for (const asset of referenced) files.set(asset, STATIC);
         stats.cached++;
-      }
+      } else return { ok: false };
     } catch {
-      stats.failed++;
+      return { ok: false };
     }
-  }
+  } else return { ok: false };
   for (const raw of urls || []) {
     let url;
     try {
@@ -313,21 +317,31 @@ async function warm({ page, urls }) {
     if (url.origin !== self.location.origin || PRIVATE_PATH.test(url.pathname)) continue;
     const p = url.pathname;
     const cacheName = p.startsWith('/_next/static/') ? STATIC : p.startsWith('/_next/image') || p.startsWith('/photos/') || p.startsWith('/assets/') ? MEDIA : null;
-    if (!cacheName) continue;
+    if (cacheName) files.set(url.pathname + url.search, cacheName);
+  }
+  let done = 0;
+  const total = files.size + 1; // final step: verify retained entries after trimming
+  report({ done, total });
+  for (const [key, cacheName] of files) {
     try {
       const cache = await caches.open(cacheName);
-      let res = await cache.match(url.pathname + url.search, IGNORE_VARY);
+      let res = await cache.match(key, IGNORE_VARY);
       if (!res) {
-        res = await background(url.pathname + url.search);
-        if (!cacheable(res)) throw new Error('not cacheable');
-        await cache.put(url.pathname + url.search, res.clone());
+        res = await background(key);
+        if (!cacheable(res) || res.redirected) throw new Error('not cacheable');
+        await cache.put(key, res.clone());
         stats.cached++;
       }
       stats.bytes += Number(res.headers.get('Content-Length')) || (await res.clone().arrayBuffer()).byteLength;
+      report({ done: ++done, total });
     } catch {
       stats.failed++;
     }
   }
   await Promise.all([trim(STATIC, MAX_STATIC), trim(MEDIA, MAX_MEDIA)]);
-  return stats;
+  files.set(pageUrl.pathname, PAGES);
+  for (const [key, cacheName] of files) {
+    if (!(await caches.match(key, { cacheName, ...IGNORE_VARY }))) return { ...stats, ok: false };
+  }
+  return { ...stats, ok: stats.failed === 0, files: [...files] };
 }

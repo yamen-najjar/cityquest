@@ -22,7 +22,7 @@ export function StartScreen({
   locale,
   t,
   saved,
-  offlineReady,
+  support,
   headingRef,
   onBegin,
   onRestart,
@@ -31,7 +31,7 @@ export function StartScreen({
   locale: Locale;
   t: Dictionary['game'];
   saved: Progress | null;
-  offlineReady: boolean;
+  support: ReturnType<typeof import('./useOfflineSupport').useOfflineSupport>;
   headingRef: HeadingRef;
   onBegin: (team: { name: string; players: number }, mode: Mode) => void;
   onRestart: () => void;
@@ -63,15 +63,34 @@ export function StartScreen({
               age: a.minAge,
             })}
           </p>
-          {/* The space is kept while the line is not there yet, so it appearing never shifts the page. */}
-          <div className="mt-2 min-h-[1.25rem]">
-            {offlineReady && (
-              <p className="text-xs text-ivory-mute" data-testid="offline-ready">
-                <span aria-hidden="true">✓ </span>
-                {t.offline.ready}
-              </p>
-            )}
-          </div>
+          {support.enabled && (
+            <div className="mt-4 rounded-2xl border border-gold/20 bg-navy/80 p-4 text-sm">
+              <div role="status" aria-live="polite">
+                {support.phase === 'ready' && <p data-testid="offline-ready">✓ {t.offline.ready}</p>}
+                {support.phase === 'failed' && <p>{t.offline.failed}</p>}
+                {support.phase === 'unsupported' && <p>{t.offline.unsupported}</p>}
+                {support.phase === 'preparing' && <p>{t.offline.preparing}</p>}
+              </div>
+              {support.phase === 'preparing' && (
+                <div>
+                  <progress className="mt-2 w-full accent-gold" aria-label={t.offline.preparing}
+                    value={support.step?.done} max={support.step?.total ?? 1} />
+                  {support.step && <p>{fmt(support.step.loading ? t.offline.loading : t.offline.progress, { n: support.step.done, total: support.step.total })}</p>}
+                </div>
+              )}
+              {support.phase !== 'unsupported' && (
+                <>
+                  {!support.offline && (
+                    <button type="button" className="min-h-11 font-semibold text-gold underline underline-offset-4 disabled:no-underline"
+                      disabled={support.phase === 'preparing'} onClick={support.download}>
+                      {support.phase === 'failed' ? t.offline.retry : support.phase === 'ready' ? t.offline.verify : t.offline.download}
+                    </button>
+                  )}
+                  <p className="text-xs text-ivory-dim">{t.offline.note}</p>
+                </>
+              )}
+            </div>
+          )}
         </div>
       </div>
 

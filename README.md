@@ -126,7 +126,12 @@ tests/e2e/                         Playwright
   service worker uses cache-first for `/_next/static`, network-first (3 s) with an offline page for pages,
   stale-while-revalidate for photos and 3D files, viewed-only capped map tiles, and never touches `/api`,
   `/admin`, auth or other origins. The threat model is in `docs/SECURITY.md`. To check by hand: `npx next
-  build && npx next start`, open a game, switch the browser to offline, reload.
+  build && npx next start`, open the game with internet and bookmark its play URL. The start screen
+  prepares it automatically unless data saver or 2G is active. Choose **Download this adventure**
+  to override data saver, **Retry download** after an interruption, or **Check download** to refresh.
+  The two phases count loaded components (including applicable 3D scenes) and checked cache entries,
+  not bytes. Wait for the ready confirmation. Switch offline, close the tab and reopen the same URL
+  in the same browser profile. New map tiles still need internet; browsers can evict saved data.
 - **Checkpoints** declare their verification methods (`manual`, `gps`, `qr`). `manual` always stays
   available, so a bad GPS fix never blocks a player.
 - **Answer normalisation** forgives case, accents, umlauts, Arabic letter variants, the Arabic article,

@@ -366,7 +366,7 @@ export function GameClient({ adventure: base, locale, cityName, t, achievements,
             locale={locale}
             t={t}
             saved={p}
-            offlineReady={offlineSupport.ready}
+            support={offlineSupport}
             headingRef={headingRef}
             onBegin={(team, mode) => {
               unlockAudio();
