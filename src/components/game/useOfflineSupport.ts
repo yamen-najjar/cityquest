@@ -3,6 +3,7 @@
 // Gets a game ready for play without reception, while there still is reception: stores the answer pack,
 // sends any answers solved offline earlier, and makes sure the page, its lazily loaded modules and the
 // adventure's files are in the service worker's caches. The manual option also works with data saver.
+import { askWorker, type Manifest, type Step, type WarmResult } from '@/lib/warm-page';
 import { useEffect, useRef, useState } from 'react';
 import type { Adventure } from '@/content/types';
 import { flushQueue, loadUsablePack, refreshPack } from '@/lib/engine/answer-client';
@@ -70,27 +71,7 @@ function seenUrls(a: Adventure): string[] {
   return [...urls];
 }
 
-type Step = { done: number; total: number; loading?: boolean };
-type Manifest = [string, string][];
-export type WarmResult = { ok: boolean; cached?: number; failed?: number; bytes?: number; files?: Manifest };
 type Phase = 'idle' | 'automatic' | 'preparing' | 'failed' | 'ready' | 'unsupported';
-
-function askWorker(worker: ServiceWorker, urls: string[], progress?: (step: Step) => void): Promise<WarmResult> {
-  return new Promise((resolve) => {
-    const channel = new MessageChannel();
-    const finish = (result: WarmResult) => {
-      window.clearTimeout(timer);
-      channel.port1.close();
-      resolve(result);
-    };
-    const timer = window.setTimeout(() => finish({ ok: false }), 60_000);
-    channel.port1.onmessage = ({ data }) => {
-      if ('done' in data) progress?.(data);
-      else finish(data);
-    };
-    worker.postMessage({ type: 'warm', page: location.pathname, urls, progress: !!progress }, [channel.port2]);
-  });
-}
 
 declare global {
   interface Window {

@@ -1,3 +1,4 @@
+import { BellTeaser } from '@/components/marktbel/Teaser';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -83,6 +84,7 @@ export default async function CityPage({ params }: Props) {
             <PhotoCaption id={pres.hero} locale={locale} template={credit} />
           </figure>
 
+          {slug === 'arnhem' && <BellTeaser locale={locale} />}
           <section aria-labelledby="adv">
             <h2 className="cy__h2" id="adv">
               {adventuresTitle}

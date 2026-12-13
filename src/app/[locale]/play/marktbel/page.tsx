@@ -1,0 +1,18 @@
+import { notFound } from 'next/navigation';
+import { MarketBell } from '@/components/marktbel/MarketBell';
+import { bellPack } from '@/content/marktbel.server';
+import { bell } from '@/content/marktbel';
+import { isLocale } from '@/i18n/config';
+import { getDictionary } from '@/i18n/dictionary';
+
+type Props = { params: Promise<{ locale: string }> };
+export async function generateMetadata({ params }: Props) {
+  const { locale } = await params;
+  return { title: isLocale(locale) ? bell.title[locale] : 'CityQuest' };
+}
+export default async function Mini({ params }: Props) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const t = getDictionary(locale);
+  return <MarketBell locale={locale} pack={await bellPack()} offline={t.game.offline} back={t.cities.back} />;
+}

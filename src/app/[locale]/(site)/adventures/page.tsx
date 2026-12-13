@@ -1,3 +1,4 @@
+import { BellTeaser } from '@/components/marktbel/Teaser';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -66,6 +67,7 @@ export default async function CatalogPage({ params, searchParams }: Props) {
       <header className="av-head tp-wrap">
         <h1>{t.catalog.title}</h1>
         <p className="av-head__lead">{t.catalog.intro}</p>
+        {!active && <BellTeaser locale={locale} />}
       </header>
 
       <div className="av-bar">
