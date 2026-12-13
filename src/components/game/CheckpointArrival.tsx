@@ -105,6 +105,7 @@ export function CheckpointArrival({
     return (
       <QrScanner
         code={checkpoint.code!}
+        prompt={checkpoint.simulated ? t.qrDemoPrompt : t.qrPrompt}
         t={t}
         onMatch={() => {
           clearTimeout(stallTimer.current);
@@ -118,7 +119,7 @@ export function CheckpointArrival({
 
   const message =
     state === 'locating' ? { text: t.gpsLocating, tone: 'text-ivory-dim' }
-    : state === 'far' && distance != null ? { text: t.gpsFar.replace('{d}', formatDistance(distance, locale)), tone: 'text-gold-soft' }
+    : state === 'far' && distance != null ? { text: (checkpoint.simulated ? t.gpsFarDemo : t.gpsFar).replace('{d}', formatDistance(distance, locale)), tone: 'text-gold-soft' }
     : state === 'arrived' ? { text: t.gpsArrived, tone: 'text-success' }
     : state === 'off' ? { text: t.gpsOff, tone: 'text-danger' }
     : state === 'error' ? { text: t.gpsError, tone: 'text-danger' }

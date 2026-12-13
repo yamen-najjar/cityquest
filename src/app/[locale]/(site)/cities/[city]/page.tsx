@@ -9,6 +9,7 @@ import { cities, getCity } from '@/content/cities';
 import { getCityPresentation, getPresentation } from '@/content/presentation';
 import { isLocale, locales } from '@/i18n/config';
 import { fmt, getDictionary } from '@/i18n/dictionary';
+import { walkingDistance } from '@/i18n/fmt';
 import { formatNumber, formatPrice } from '@/lib/format';
 import { joinList, languageList } from '@/lib/lists';
 import { alternates } from '@/lib/site';
@@ -104,7 +105,7 @@ export default async function CityPage({ params }: Props) {
                     </h3>
                     <p className="cy-story__hook">{a.tagline[locale]}</p>
                     <p className="ct-facts cy__facts">
-                      {[p.startLine[locale], fmt(t.units.minutes, { min: a.durationMinutes.min, max: a.durationMinutes.max }), fmt(t.units.km, { n: a.distanceKm }), fmt(t.units.age, { n: a.minAge })].map((f, i) => (
+                      {[p.startLine[locale], fmt(t.units.minutes, { min: a.durationMinutes.min, max: a.durationMinutes.max }), walkingDistance(a.distanceKm, t.units), fmt(t.units.age, { n: a.minAge })].map((f, i) => (
                         <span key={i}>
                           {i > 0 && <span className="tp-sep" aria-hidden="true">&nbsp;· </span>}
                           <span>{f}</span>

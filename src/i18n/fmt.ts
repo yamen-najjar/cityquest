@@ -5,3 +5,8 @@
 export function fmt(template: string, vars: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
 }
+
+/** Avoid advertising a guessed route length when only simulated pins are known. */
+export function walkingDistance(km: number | null, units: { km: string; unmeasured: string }): string {
+  return km === null ? units.unmeasured : fmt(units.km, { n: km });
+}

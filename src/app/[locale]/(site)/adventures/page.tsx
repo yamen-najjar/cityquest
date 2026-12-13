@@ -10,6 +10,7 @@ import { cities, getCity } from '@/content/cities';
 import { getPresentation } from '@/content/presentation';
 import { isLocale, locales } from '@/i18n/config';
 import { fmt, getDictionary } from '@/i18n/dictionary';
+import { walkingDistance } from '@/i18n/fmt';
 import { filterAdventures, filterOptions, parseFilters } from '@/lib/catalog';
 import { formatPrice } from '@/lib/format';
 import { groupBy, languageList } from '@/lib/lists';
@@ -124,7 +125,7 @@ export default async function CatalogPage({ params, searchParams }: Props) {
                 const endings = a.ending.decision.choices.length;
                 const facts: [string, string][] = [
                   [t.card.duration, fmt(t.units.minutes, { min: a.durationMinutes.min, max: a.durationMinutes.max })],
-                  [t.card.distance, fmt(t.units.km, { n: a.distanceKm })],
+                  [t.card.distance, walkingDistance(a.distanceKm, t.units)],
                   [t.card.difficulty, t.difficulty[a.difficulty]],
                   [t.card.team, fmt(t.units.people, { min: a.teamSize.min, max: a.teamSize.max })],
                   [t.card.age, fmt(t.units.age, { n: a.minAge })],

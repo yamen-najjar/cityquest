@@ -6,6 +6,7 @@ import { adventures, getAdventure } from '@/content/adventures';
 import { getCity } from '@/content/cities';
 import { isLocale, locales } from '@/i18n/config';
 import { fmt, getDictionary } from '@/i18n/dictionary';
+import { walkingDistance } from '@/i18n/fmt';
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -34,7 +35,7 @@ export default async function DossierPage({ params }: Props) {
   const facts: [string, string][] = [
     [t.adventure.meetingPoint, a.meetingPoint[locale]],
     [t.card.duration, fmt(t.units.minutes, { min: a.durationMinutes.min, max: a.durationMinutes.max })],
-    [t.card.distance, fmt(t.units.km, { n: a.distanceKm })],
+    [t.card.distance, walkingDistance(a.distanceKm, t.units)],
     [t.adventure.checkpoints, String(a.chapters.length)],
     [t.card.team, fmt(t.units.people, { min: a.teamSize.min, max: a.teamSize.max })],
     [t.card.age, fmt(t.units.age, { n: a.minAge })],

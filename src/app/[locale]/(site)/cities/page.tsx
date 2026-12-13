@@ -9,6 +9,7 @@ import { cities } from '@/content/cities';
 import { getCityPresentation } from '@/content/presentation';
 import { isLocale } from '@/i18n/config';
 import { fmt, getDictionary } from '@/i18n/dictionary';
+import { walkingDistance } from '@/i18n/fmt';
 import { normalizeAnswer } from '@/lib/engine/normalize';
 import { formatNumber } from '@/lib/format';
 import { alternates } from '@/lib/site';
@@ -103,7 +104,7 @@ export default async function CitiesPage({ params, searchParams }: Props) {
                         <Link href={`/${locale}/adventures/${a.slug}`}>
                           <span className="ct-lines__t">{a.title[locale]}</span>
                           <span className="ct-lines__m">
-                            {[t.themes[a.theme], fmt(t.units.minutes, { min: a.durationMinutes.min, max: a.durationMinutes.max }), fmt(t.units.km, { n: a.distanceKm }), fmt(t.units.age, { n: a.minAge })].map((m, i) => (
+                            {[t.themes[a.theme], fmt(t.units.minutes, { min: a.durationMinutes.min, max: a.durationMinutes.max }), walkingDistance(a.distanceKm, t.units), fmt(t.units.age, { n: a.minAge })].map((m, i) => (
                               <span key={i}>
                                 {i > 0 && <span className="tp-sep" aria-hidden="true"> · </span>}
                                 {m}

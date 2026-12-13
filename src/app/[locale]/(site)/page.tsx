@@ -12,6 +12,7 @@ import { getPresentation, presentedSlugs } from '@/content/presentation';
 import type { Adventure } from '@/content/types';
 import { isLocale, type Locale } from '@/i18n/config';
 import { fmt, getDictionary } from '@/i18n/dictionary';
+import { walkingDistance } from '@/i18n/fmt';
 import { formatPrice } from '@/lib/format';
 import { groupBy, joinList, languageList } from '@/lib/lists';
 import './home.css';
@@ -171,7 +172,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           const facts = [
             city,
             fmt(t.units.minutes, { min: a.durationMinutes.min, max: a.durationMinutes.max }),
-            fmt(t.units.km, { n: a.distanceKm }),
+            walkingDistance(a.distanceKm, t.units),
             fmt(t.units.age, { n: a.minAge }),
             ...(a.difficulty === 'hard' ? [t.difficulty[a.difficulty]] : []),
             `${formatPrice(a.priceCents, locale)} ${t.card.perTeam}`,

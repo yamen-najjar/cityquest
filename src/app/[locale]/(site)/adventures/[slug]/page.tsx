@@ -13,6 +13,7 @@ import { getPhoto, type PhotoId } from '@/content/photos';
 import { getPresentation } from '@/content/presentation';
 import { isLocale, localeNames, locales, type Locale } from '@/i18n/config';
 import { fmt, getDictionary } from '@/i18n/dictionary';
+import { walkingDistance } from '@/i18n/fmt';
 import { formatPrice, vatShare } from '@/lib/format';
 import { joinList, languageList } from '@/lib/lists';
 import { alternates, ogLocale, siteUrl } from '@/lib/site';
@@ -95,7 +96,7 @@ export default async function AdventurePage({ params }: Props) {
   const after = openingLines[p.opening.after] ?? '';
   const isMessage = quoteMarks.test(quote);
   const duration = fmt(t.units.minutes, { min: a.durationMinutes.min, max: a.durationMinutes.max });
-  const distance = fmt(t.units.km, { n: a.distanceKm });
+  const distance = walkingDistance(a.distanceKm, t.units);
   const team = fmt(t.units.people, { min: a.teamSize.min, max: a.teamSize.max });
   const price = formatPrice(a.priceCents, locale);
   const endings = a.ending.decision.choices.length;
@@ -110,7 +111,7 @@ export default async function AdventurePage({ params }: Props) {
   const factRows: [string, string, string?][] = [
     [t.adventure.factStart, p.start[locale], t.adventure.factStartNote],
     [t.card.duration, duration, t.units.estimate],
-    [t.card.distance, distance, t.units.estimate],
+    [t.card.distance, distance, a.distanceKm === null ? undefined : t.units.estimate],
     [t.adventure.checkpoints, String(a.chapters.length), t.adventure.factSimulated],
     [t.card.team, `${team}, ${t.adventure.factOneDevice}`],
     [t.card.age, fmt(t.units.age, { n: a.minAge })],
@@ -209,7 +210,7 @@ export default async function AdventurePage({ params }: Props) {
             {t.adventure.routeTitle}
           </h2>
           <p>
-            {fmt(t.adventure.routeIntro, { distance, n: a.chapters.length })} {p.realPlaces ? t.adventure.routePlacesReal : t.adventure.routePlacesInvented}
+            {fmt(a.distanceKm === null ? t.adventure.routeUnmeasured : t.adventure.routeIntro, { distance, n: a.chapters.length })} {p.realPlaces ? t.adventure.routePlacesReal : t.adventure.routePlacesInvented}
           </p>
         </div>
 

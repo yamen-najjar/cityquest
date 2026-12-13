@@ -479,7 +479,8 @@ export interface Adventure {
   groupTypes: GroupType[];
   difficulty: Difficulty;
   durationMinutes: { min: number; max: number };
-  distanceKm: number;
+  /** null until there is a credible walking-distance estimate. */
+  distanceKm: number | null;
   teamSize: { min: number; max: number };
   minAge: number;
   languages: Locale[];

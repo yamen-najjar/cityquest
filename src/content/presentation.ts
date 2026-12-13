@@ -44,11 +44,7 @@ const presentationBySlug: Record<string, StoryPresentation> = {
       ar: 'ساحة كورنماركت، أرنم',
     },
     startLine: { nl: 'Start op de Korenmarkt', de: 'Start am Korenmarkt', en: 'Starts at the Korenmarkt', ar: 'تبدأ عند ساحة كورنماركت' },
-    coordinates: {
-      lat: 51.9842,
-      lng: 5.9064,
-      place: { nl: 'Korenmarkt, Arnhem', de: 'Korenmarkt, Arnheim', en: 'Korenmarkt, Arnhem', ar: 'ساحة كورنماركت، أرنم' },
-    },
+    // No public rendezvous coordinates until the outdoor pilot identifies a verified meeting point.
     opening: { quote: 1, after: 2 },
     playLines: [0, 1, 3],
   },

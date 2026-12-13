@@ -64,7 +64,7 @@ test('The Devil’s House Secret: all eight chapters, the combined ledger, the a
   await correct(page);
   await next(page);
 
-  // 6. Morse — the signal is 1545, the year the Devil's House was built.
+  // 6. Morse — the signal is 1545, Lena’s fictional code.
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('The Signal Across the Rhine');
   await arrive(page);
   await page.getByRole('button', { name: 'Watch the lantern' }).click();
