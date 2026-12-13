@@ -2,7 +2,9 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { bell, puzzles } from '@/content/marktbel';
+import { useDuo } from './useDuo';
+import { turn } from '@/lib/marktbel-duo';
+import { bell, puzzles, duo } from '@/content/marktbel';
 import { locales, localeNames, type Locale } from '@/i18n/config';
 import type { Dictionary } from '@/i18n/dictionary';
 import { gradeWithPack, type AnswerPack } from '@/lib/engine/answer-pack';
@@ -53,12 +55,14 @@ export function MarketBell({ locale, pack, offline, back }: Props) {
     } catch { setStorage(false); }
   }, [key]);
 
-  const step = solo;
+  const { room, update, error, paused, busy: pairing } = useDuo(locale);
+  const step = room ? (room.paired ? room.step : -1) : solo;
+  const myTurn = !room || turn(step) === room.role;
   const puzzle = puzzles[step];
   useEffect(() => {
     setMessage('');
     if (step >= 0) title.current?.focus();
-  }, [step]);
+  }, [step, room?.role]);
 
   function advance(next: number) {
     setSolo(next);
@@ -69,6 +73,10 @@ export function MarketBell({ locale, pack, offline, back }: Props) {
     if (busy) return;
     setBusy(true);
     try {
+      if (room) {
+        if (myTurn && !paused && (await update('answer', { step, guess }))?.wrong) setMessage(bell.wrong[locale]);
+        return;
+      }
       if ((await gradeWithPack(pack, String(step), guess))?.correct) advance(step + 1);
       else setMessage(bell.wrong[locale]);
     } catch { setMessage(bell.error[locale]); }
@@ -89,28 +97,61 @@ export function MarketBell({ locale, pack, offline, back }: Props) {
         <p className="mt-4 text-ivory-dim">{bell.note[locale]}</p>
       </header>
       {!storage && <p role="status">{bell.storage[locale]}</p>}
+      {error && <p role="alert">{error}</p>}
+      {paused && <p role="alert">{duo.lost[locale]}</p>}
+      {!room ? (
+        <details className="mb-6 rounded-xl border border-gold/40 p-4">
+          <summary className="cursor-pointer py-2 font-semibold text-gold">{duo.title[locale]}</summary>
+          <p className="my-4">{duo.info[locale]}</p>
+          <button type="button" className="btn-gold" disabled={pairing} onClick={() => void update('create')}>{duo.create[locale]}</button>
+          <form className="mt-4 flex flex-wrap items-end gap-3" onSubmit={(event) => {
+            event.preventDefault();
+            void update('join', { invite: new FormData(event.currentTarget).get('invite') });
+          }}>
+            <label>{duo.code[locale]}
+              <input required name="invite" maxLength={24} dir="ltr" autoComplete="off" spellCheck={false}
+                className="mt-2 block w-full rounded-lg border border-gold/60 bg-navy p-3" />
+            </label>
+            <button disabled={pairing} className="btn-ghost">{duo.join[locale]}</button>
+          </form>
+        </details>
+      ) : (
+        <section className="mb-6 space-y-3 rounded-xl border border-gold/40 p-4">
+          <h2 className="text-xl">{duo.title[locale]}</h2>
+          <p>{duo.role[locale]}: <strong>{bell[room.role][locale]}</strong></p>
+          <div role="status">
+            {!room.paired ? (
+              <>
+                <p>{duo.wait[locale]} {duo.code[locale]}:</p>
+                <code className="select-all break-all text-xl text-gold" dir="ltr">{room.invite}</code>
+              </>
+            ) : puzzle ? <p>{duo.turn[locale]}: {bell[turn(step)][locale]}</p> : null}
+          </div>
+          <button className="btn-ghost" disabled={pairing || paused} onClick={() => void update('close')}>{duo.close[locale]}</button>
+        </section>
+      )}
       {step === -1 ? (
         <section className="card p-6">
           <p className="mb-6 text-lg leading-relaxed">{bell.intro[locale]}</p>
-          <button className="btn-gold" onClick={() => advance(0)}>{bell.start[locale]}</button>
+          {!room && <button className="btn-gold" onClick={() => advance(0)}>{bell.start[locale]}</button>}
 
         </section>
       ) : puzzle ? (
         <section key={step} className="space-y-5">
           <h2 className="text-2xl" tabIndex={-1} ref={title}>{step + 1} / 3 · {puzzle.title[locale]}</h2>
-          <div className="card p-5">
+          {room?.role !== 'evidence' && <div className="card p-5">
             <h3 className="eyebrow mb-2">{bell.map[locale]}</h3>
             <p>{puzzle.map[locale]}</p>
-          </div>
-          <div className="border-s-2 border-gold ps-4">
+          </div>}
+          {room?.role !== 'map' && <div className="border-s-2 border-gold ps-4">
             <h3 className="eyebrow mb-2">{bell.evidence[locale]}</h3>
             <p>{puzzle.evidence[locale]}</p>
-          </div>
-          <form onSubmit={(event) => {
+          </div>}
+          {!myTurn ? <p>{puzzle.question[locale]}</p> : <form onSubmit={(event) => {
             event.preventDefault();
             void submit(String(new FormData(event.currentTarget).get('answer') ?? ''));
           }}>
-            <fieldset disabled={busy} className="space-y-3">
+            <fieldset disabled={busy || paused || pairing} className="space-y-3">
               <legend className="font-semibold">{puzzle.question[locale]}</legend>
               {step === 2 ? bell.choices.map((choice, i) => (
                 <label key={i} className="flex min-h-11 items-center gap-3">
@@ -124,17 +165,17 @@ export function MarketBell({ locale, pack, offline, back }: Props) {
               <button className="btn-gold">{bell.check[locale]}</button>
             </fieldset>
             <p role="status" className="mt-2 text-gold">{message}</p>
-          </form>
+          </form>}
           <details><summary className="cursor-pointer py-3">{bell.hint[locale]}</summary>{puzzle.hint[locale]}</details>
         </section>
       ) : (
         <section className="card space-y-5 p-6">
           <h2 ref={title} tabIndex={-1} className="text-3xl text-gold">{bell.end[locale]}</h2>
           <p>{bell.reveal[locale]}</p>
-          <button className="btn-ghost" onClick={() => advance(0)}>{bell.again[locale]}</button>
+          {!room && <button className="btn-ghost" onClick={() => advance(0)}>{bell.again[locale]}</button>}
         </section>
       )}
-      <Download t={offline} />
+      {!room && <Download t={offline} />}
     </main>
   );
 }

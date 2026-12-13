@@ -59,3 +59,21 @@ export const puzzles = [
     hint: l('Zoek één kraam die bij beide briefjes past.', 'Find the stall that matches both notes.', 'Welcher Stand passt zu beiden Zetteln?', 'ابحث عن الكشك الذي يطابق الورقتين معًا.'),
   },
 ];
+
+export const duo = {
+  title: l('Samen op twee toestellen', 'Play on two devices', 'Auf zwei Geräten spielen', 'العبا على جهازين'),
+  info: l('Online proef, maximaal 45 minuten. Open dit spel op twee toestellen. Deel de eenmalige code alleen met je medespeler. Bespreek de aanwijzingen hardop. Een serverherstart beëindigt het duo.',
+    'Online trial, up to 45 minutes. Open this game on both devices. Share the one-use code only with your teammate. Discuss clues aloud. A server restart ends the session.',
+    'Online-Test, max. 45 Minuten. Öffnet das Spiel auf beiden Geräten. Gebt den Einmalcode nur an die zweite Person weiter. Besprecht die Hinweise. Ein Serverneustart beendet die Sitzung.',
+    'تجربة عبر الإنترنت حتى ٤٥ دقيقة. افتحا اللعبة على الجهازين وشاركا الرمز لمرة واحدة بينكما فقط. ناقشا الأدلة بصوت عالٍ. تنتهي الجلسة عند إعادة تشغيل الخادم.'),
+  create: l('Maak een duo', 'Create team', 'Duo erstellen', 'أنشئ فريقًا'),
+  join: l('Sluit aan', 'Join team', 'Beitreten', 'انضم للفريق'),
+  code: l('Eenmalige code', 'One-use code', 'Einmalcode', 'رمز لمرة واحدة'),
+  close: l('Beëindig voor beiden', 'End for both', 'Für beide beenden', 'أنه الجلسة لكليكما'),
+  wait: l('Wacht op de tweede speler.', 'Waiting for the second player.', 'Warte auf die zweite Person.', 'بانتظار اللاعب الثاني.'),
+  lost: l('Geen verbinding. Het duo is gepauzeerd tot de verbinding terug is.', 'Disconnected. Team play is paused until you reconnect.', 'Keine Verbindung. Das Duo pausiert bis zur Rückkehr des Netzes.', 'انقطع الاتصال. يتوقف اللعب الثنائي حتى عودة الاتصال.'),
+  invalid: l('Code ongeldig, gebruikt of sessie beëindigd.', 'Invalid or used code, or session ended.', 'Code ungültig, verbraucht oder Sitzung beendet.', 'الرمز غير صالح أو مستخدم أو انتهت الجلسة.'),
+  failed: l('Verbinding mislukt. Probeer het later opnieuw.', 'Connection failed. Try again later.', 'Verbindung fehlgeschlagen. Versuche es später erneut.', 'تعذّر الاتصال. حاول لاحقًا.'),
+  turn: l('Aan zet', 'To answer', 'Am Zug', 'دور الإجابة'),
+  role: l('Jouw rol', 'Your role', 'Deine Rolle', 'دورك'),
+};
