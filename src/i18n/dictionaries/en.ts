@@ -585,6 +585,8 @@ const en = {
     callbackError: 'That sign-in link is invalid or has expired. Please request a new one.',
     dataTitle: 'Your data',
     exportData: 'Download my data',
+    exportUnavailable: 'The download is unavailable right now. Please try again later.',
+    exportSignIn: 'Sign in again to download your data.',
     exportHint: 'A JSON copy of your account, progress, access and newsletter status.',
     deleteTitle: 'Delete account',
     deleteText: 'This permanently deletes your account and all saved progress, and cannot be undone.',

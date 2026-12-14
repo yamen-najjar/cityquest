@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { adventures } from '@/content/adventures';
+import { adventures, allAdventures } from '@/content/adventures';
+import { bell, puzzles, duo } from '@/content/marktbel';
+import { photoList } from '@/content/photos';
+import { presentedSlugs, getPresentation, getCityPresentation } from '@/content/presentation';
+import { routeLabels, routeNotes } from '@/content/route-labels';
+import { checkTextsForPublication } from '@/lib/admin/route-check';
 import { cities } from '@/content/cities';
 import { meta } from '@/content/meta';
 import { missingTranslations } from '@/content/translations';
@@ -13,7 +18,7 @@ function paths(obj: unknown, prefix = ''): string[] {
 }
 
 describe('dictionaries', () => {
-  it('have the same keys in German, English and Arabic', () => {
+  it('have the same keys in German, English, Dutch and Arabic', () => {
     const en = paths(getDictionary('en')).sort();
     expect(paths(getDictionary('de')).sort()).toEqual(en);
     expect(paths(getDictionary('nl')).sort()).toEqual(en);
@@ -44,25 +49,13 @@ describe('dictionaries', () => {
 });
 
 describe('content translations', () => {
-  /** Every { de, en, ar } object in the content must have all three filled in. */
-  function checkLocalized(node: unknown, where: string) {
-    if (Array.isArray(node)) return node.forEach((n, i) => checkLocalized(n, `${where}[${i}]`));
-    if (!node || typeof node !== 'object') return;
-    const o = node as Record<string, unknown>;
-    if ('de' in o && 'en' in o && 'ar' in o) {
-      for (const l of locales) {
-        const v = o[l];
-        const ok = typeof v === 'string' ? v.trim().length > 0 : Array.isArray(v) && v.length > 0;
-        expect(ok, `${where}.${l}`).toBe(true);
-      }
-      return;
-    }
-    for (const [k, v] of Object.entries(o)) checkLocalized(v, `${where}.${k}`);
-  }
-
-  it('are complete for every adventure and city', () => {
-    adventures.forEach((a) => checkLocalized(a, a.slug));
-    cities.forEach((c) => checkLocalized(c, c.slug));
+  it('checks nested fields including partial locale maps, empty lines and fallback translations', () => {
+    const content = {
+      allAdventures, cities, meta, bell, puzzles, duo, routeLabels, routeNotes, photoList,
+      stories: presentedSlugs.map(getPresentation),
+      cityCards: cities.map(c => getCityPresentation(c.slug)),
+    };
+    expect(checkTextsForPublication('catalogue', content)).toEqual([]);
   });
 
   it('have a Dutch translation for every English text (nothing falls back to English)', () => {

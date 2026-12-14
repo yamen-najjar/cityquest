@@ -591,6 +591,8 @@ const de: Dictionary = {
     callbackError: 'Dieser Anmeldelink ist ungültig oder abgelaufen. Bitte fordere einen neuen an.',
     dataTitle: 'Deine Daten',
     exportData: 'Meine Daten herunterladen',
+    exportUnavailable: 'Der Download ist derzeit nicht verfügbar. Bitte versuche es später erneut.',
+    exportSignIn: 'Melde dich erneut an, um deine Daten herunterzuladen.',
     exportHint: 'Eine JSON-Kopie deines Kontos, Fortschritts, Zugangs und Newsletter-Status.',
     deleteTitle: 'Konto löschen',
     deleteText: 'Dies löscht dein Konto und den gesamten gespeicherten Fortschritt endgültig und kann nicht rückgängig gemacht werden.',

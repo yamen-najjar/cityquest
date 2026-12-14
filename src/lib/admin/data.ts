@@ -1,4 +1,5 @@
 import 'server-only';
+import type { Locale } from '@/i18n/config';
 import { allAdventures } from '@/content/adventures';
 import { createAdminClient } from '@/lib/supabase/admin';
 
@@ -75,7 +76,7 @@ export type AdventureAdmin = {
 };
 
 /** Every adventure (including content drafts), overlaid with DB `adventure_state` and owner counts. */
-export async function listAdventuresAdmin(): Promise<AdventureAdmin[]> {
+export async function listAdventuresAdmin(locale: Locale): Promise<AdventureAdmin[]> {
   const admin = createAdminClient();
   const [{ data: states }, { data: ents }] = await Promise.all([
     admin.from('adventure_state').select('slug, status'),
@@ -87,7 +88,7 @@ export async function listAdventuresAdmin(): Promise<AdventureAdmin[]> {
 
   return allAdventures.map((a) => ({
     slug: a.slug,
-    title: a.title.en,
+    title: a.title[locale],
     tier: a.tier,
     priceCents: a.priceCents,
     chapters: a.chapters.length,
@@ -125,24 +126,24 @@ export async function listEntitlements(): Promise<EntitlementRow[]> {
   }));
 }
 
-export type GrantResult = { ok: boolean; message: string; email?: string };
+export type GrantResult = { ok: boolean; message: 'pick' | 'emailMissing' | 'lookupFailed' | 'notFound' | 'grantFailed' | 'success'; email?: string };
 
 /** Grant one adventure to the account with this email. The player must already have an account. */
 export async function grantEntitlement(email: string, adventure: string): Promise<GrantResult> {
   const clean = email.trim().toLowerCase();
-  if (!clean) return { ok: false, message: 'Enter the player’s email.' };
+  if (!clean) return { ok: false, message: 'emailMissing' };
   const admin = createAdminClient();
   // GoTrue stores emails lowercased, mirrored into profiles.email, so an exact match is reliable.
   const { data: profile, error: lookupErr } = await admin.from('profiles').select('id').eq('email', clean).maybeSingle();
-  if (lookupErr) return { ok: false, message: 'Could not look up the account.', email: clean };
-  if (!profile) return { ok: false, message: `No account for ${clean}. The player signs in once (magic link) first.`, email: clean };
+  if (lookupErr) return { ok: false, message: 'lookupFailed', email: clean };
+  if (!profile) return { ok: false, message: 'notFound', email: clean };
 
   // ignoreDuplicates: never rewrite an existing row's source (e.g. a real 'purchase' from Phase 3).
   const { error } = await admin
     .from('entitlements')
     .upsert({ user_id: profile.id, adventure, source: 'grant' }, { onConflict: 'user_id,adventure', ignoreDuplicates: true });
-  if (error) return { ok: false, message: `Could not grant access: ${error.message}`, email: clean };
-  return { ok: true, message: `${clean} can now play this adventure.` };
+  if (error) return { ok: false, message: 'grantFailed', email: clean };
+  return { ok: true, message: 'success' };
 }
 
 export async function revokeEntitlement(userId: string, adventure: string): Promise<void> {

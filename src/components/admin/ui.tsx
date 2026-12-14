@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 
 export function AdminHeader({ eyebrow, title, intro, actions }: { eyebrow: string; title: string; intro?: string; actions?: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-white/5 pb-4 pt-6">
+    <div className="flex flex-wrap [overflow-wrap:anywhere] items-baseline justify-between gap-4 border-b border-white/5 pb-4 pt-6">
       <div>
         <div className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">{eyebrow}</div>
         <h1 className="mt-1 font-display text-3xl font-semibold">{title}</h1>
@@ -28,7 +28,7 @@ export function Tile({ k, v, d, tone = 'muted' }: { k: string; v: ReactNode; d?:
 
 export function Card({ title, intro, actions, children }: { title: string; intro?: string; actions?: ReactNode; children: ReactNode }) {
   return (
-    <section className="rounded-[18px] border border-white/10 bg-navy-800/55">
+    <section className="min-w-0 rounded-[18px] border border-white/10 bg-navy-800/55">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/5 px-5 py-4">
         <div>
           <h2 className="font-display text-lg font-semibold">{title}</h2>

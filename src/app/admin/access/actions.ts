@@ -13,7 +13,7 @@ export async function grantAction(_prev: GrantResult | null, formData: FormData)
   await requireAdmin();
   const email = String(formData.get('email') ?? '');
   const adventure = String(formData.get('adventure') ?? '');
-  if (!KNOWN_SLUGS.has(adventure)) return { ok: false, message: 'Pick an adventure.', email };
+  if (!KNOWN_SLUGS.has(adventure)) return { ok: false, message: 'pick', email };
   const result = await grantEntitlement(email, adventure);
   if (result.ok) revalidatePath('/admin/access');
   return result;

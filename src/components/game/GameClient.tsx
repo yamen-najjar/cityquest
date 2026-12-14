@@ -43,11 +43,12 @@ export interface GameProps {
   t: Dictionary['game'];
   achievements: Dictionary['achievements'];
   languageLabel: string;
-  /** false in the admin preview: no answer pack, no queue, no caching. */
-  offlineSupport?: boolean;
+  /** Embedded in the admin console: use its language menu and main landmark; no offline pack. */
+  adminPreview?: boolean;
 }
 
-export function GameClient({ adventure: base, route, locale, cityName, t, achievements, languageLabel, offlineSupport: offlineEnabled = true }: GameProps) {
+export function GameClient({ adventure: base, route, locale, cityName, t, achievements, languageLabel, adminPreview = false }: GameProps) {
+  const Main = adminPreview ? 'div' : 'main';
   const [loaded, setLoaded] = useState(false);
   const [p, setP] = useState<Progress | null>(null);
   // The truth the next new game tells: a replay of a solved case draws the next variant.
@@ -73,7 +74,7 @@ export function GameClient({ adventure: base, route, locale, cityName, t, achiev
   const ctx = useMemo(() => contextOf(a), [a]);
   const [three, setThree] = use3D();
   // Gets the adventure ready for play without reception, and tells when there is none.
-  const offlineSupport = useOfflineSupport(base, offlineEnabled && process.env.NEXT_PUBLIC_CQ_STAGE !== 'private');
+  const offlineSupport = useOfflineSupport(base, !adminPreview && process.env.NEXT_PUBLIC_CQ_STAGE !== 'private');
   const [viewing, setViewing] = useState<string | null>(null);
   // The save as last written, for writes that cannot wait for a render (the page being closed).
   const latest = useRef<Progress | null>(null);
@@ -295,7 +296,7 @@ export function GameClient({ adventure: base, route, locale, cityName, t, achiev
       {/* Game bar */}
       <header className="game-bar sticky top-0 z-30 border-b border-white/5 bg-navy/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-3xl items-center gap-2 px-4">
-          <Link href={`/${locale}/adventures/${a.slug}`} className="flex items-center gap-2 text-sm text-ivory-dim hover:text-ivory" aria-label={t.exit}>
+          <Link href={adminPreview ? '/admin/adventures' : `/${locale}/adventures/${a.slug}`} className="flex items-center gap-2 text-sm text-ivory-dim hover:text-ivory" aria-label={t.exit}>
             <LogoMark className="h-7 w-7" />
             <span className="hidden sm:inline">{t.exit}</span>
           </Link>
@@ -323,7 +324,7 @@ export function GameClient({ adventure: base, route, locale, cityName, t, achiev
             {t.threeD.toggle}
             <span className="sr-only">{three ? t.threeD.on : t.threeD.off}</span>
           </button>
-          <LanguageSwitcher locale={locale} label={languageLabel} />
+          {!adminPreview && <LanguageSwitcher locale={locale} label={languageLabel} />}
         </div>
         {offlineSupport.offline && offlineSupport.hasPack && (
           <p role="status" className="border-t border-gold/20 bg-gold/10 px-4 py-1.5 text-center text-xs text-gold">
@@ -369,7 +370,7 @@ export function GameClient({ adventure: base, route, locale, cityName, t, achiev
         {p && !onStart && a.pursuit && !isFinished(p) && <PursuitMeter pursuit={a.pursuit} level={level} locale={locale} />}
       </header>
 
-      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-3xl flex-1 px-4 pb-16 pt-8">
+      <Main id="main" tabIndex={-1} className="mx-auto w-full max-w-3xl flex-1 px-4 pb-16 pt-8">
         {(onStart || !p || p.stage === 'travel') && (
           <div className="mb-5 rounded-2xl border border-gold/30 bg-navy p-4">
             <label className="flex min-h-11 cursor-pointer items-center gap-3 font-semibold text-gold">
@@ -430,7 +431,7 @@ export function GameClient({ adventure: base, route, locale, cityName, t, achiev
         ) : (
           <Results a={a} p={p} locale={locale} cityName={cityName} t={t} achievements={achievements} headingRef={headingRef} onRestart={() => setConfirmRestart(true)} />
         )}
-      </main>
+      </Main>
 
       {playing && a.pursuit && (
         <DangerPulse level={level} levels={levels} label={fmt(t.danger.near, { level: a.pursuit.levels[level]?.[locale] ?? '' })} />

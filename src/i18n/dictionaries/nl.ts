@@ -589,6 +589,8 @@ const nl: Dictionary = {
     callbackError: 'Die inloglink is ongeldig of verlopen. Vraag een nieuwe aan.',
     dataTitle: 'Jouw gegevens',
     exportData: 'Mijn gegevens downloaden',
+    exportUnavailable: 'De download is nu niet beschikbaar. Probeer het later opnieuw.',
+    exportSignIn: 'Log opnieuw in om je gegevens te downloaden.',
     exportHint: 'Een JSON-kopie van je account, voortgang, toegang en nieuwsbriefstatus.',
     deleteTitle: 'Account verwijderen',
     deleteText: 'Dit verwijdert je account en alle opgeslagen voortgang definitief en kan niet ongedaan worden gemaakt.',
