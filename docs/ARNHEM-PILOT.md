@@ -43,6 +43,12 @@ en de browsertests roepen Next rechtstreeks aan; draai het commando dan eerst ap
 ‘gesimuleerd’ is geen fout en zeker geen bewijs dat een route is gelopen. De controle vergelijkt
 de ingestelde QR-waarden, niet de afdrukken. Zie [de criteria](NEW-ADVENTURE.md#route-data-gate).
 
+Noteer de volledige **routeversie** uit de controle bij het veldverslag van de definitieve proef.
+Het commando keurt niets goed. Wijzigingen aan onder meer gps, QR, loopteksten of toegankelijkheid
+maken een eerdere goedkeuring ongeldig, ook bij dezelfde halte-ID’s. Verwijder dan `fieldReview`
+voor de digitale demo. Test opnieuw op locatie vóór een [nieuwe goedkeuring](NEW-ADVENTURE.md#player-facing-route-status).
+Controleer ook fysieke veranderingen die de software niet kan zien, zoals verplaatste bordjes.
+
 Technische controle: `npm run typecheck`, `npm test`, `npm run test:e2e -- tests/e2e/arnhem-pilot.spec.ts tests/e2e/duivelshuis.spec.ts tests/e2e/map.spec.ts tests/e2e/dutch.spec.ts`. De pilotproef gebruikt nagebootste GPS en een videostream met de echte kaartafbeeldingen. Dat vervangt geen buitenproef.
 
 ## Zittende spelmodus en te onderzoeken alternatief

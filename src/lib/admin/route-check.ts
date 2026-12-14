@@ -1,4 +1,4 @@
-import { routeStatus } from '../../content/route-status';
+import { fieldReviewIssue } from '../../content/route-status';
 import { usedFallback } from '../../content/translations';
 import type { Adventure, Checkpoint } from '../../content/types';
 import { locales } from '../../i18n/config';
@@ -64,8 +64,9 @@ export function checkRoutes(stories: readonly Adventure[]): RouteIssue[] {
     const level = a.status === 'draft' ? 'warning' : 'error';
     const report: Report = (where, message) => issues.push({ slug, level, where, message });
     checkTexts(a, '', report);
-    if (a.fieldReview && routeStatus(a) !== 'tested') {
-      report('fieldReview', 'Outdoor approval does not match this published route. Remove it until the complete route is reviewed.');
+    if (a.fieldReview !== undefined) {
+      const issue = fieldReviewIssue(a);
+      if (issue) report('fieldReview', issue);
     }
     for (const key of ['title', 'meetingPoint', 'accessibility'] as const) requireTextMap(a[key], key, report);
     if (!a.chapters.length) report('chapters', 'No route checkpoints.');

@@ -1,3 +1,4 @@
+import { routeStatus } from '@/content/route-status';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { GameClient } from '@/components/game/GameClient';
@@ -27,6 +28,7 @@ export default async function AdminPreview({ params }: { params: Promise<{ slug:
       </div>
       <GameClient
         adventure={a}
+        route={routeStatus(a)}
         locale="en"
         cityName={getCity(a.city)?.name.en ?? a.city}
         t={t.game}

@@ -470,7 +470,7 @@ export interface Adventure {
   status: PublishStatus;
   isDemo: boolean;
   /** Explicit outdoor approval after fieldwork; ordered checkpoint IDs, never private field notes. */
-  fieldReview?: { approved: true; stops: string[] };
+  fieldReview?: { approved: true; stops: string[]; version: string };
   /** Mood of the cover artwork. */
   art?: 'dusk' | 'night';
   pursuit?: Pursuit;

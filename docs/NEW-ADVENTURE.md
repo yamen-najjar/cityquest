@@ -69,17 +69,30 @@ Use `routeStatus` in `src/content/route-status.ts` for every view. New stories d
 Marktbel is a **Play at home** case, not a walk. Price, access, play mode, GPS, QR and a green
 `npm run check:routes` never grant field approval.
 
-Only after the **entire** route has been walked, safety, accessibility, GPS and any QR codes checked
-and the result explicitly approved, update the story in `src/content/adventures/`. Set each reviewed
-checkpoint to `simulated: false`. Add `fieldReview` with `approved: true` and `stops`: the **recorded**
-checkpoint IDs in walking order. Do not generate the list from live chapter data. Keep evidence,
-personal details and field notes outside the public story. A draft, simulated stop or mismatch
-cannot show **Tested on site**. Update meeting points, safety advice, translations, maps and tests
-together, and verify all language versions on mobile before release.
+1. Prepare the final candidate on a private branch without `fieldReview`. After walking the
+   **entire** route, checking safety, accessibility, GPS and printed QR codes, update the exact
+   meeting point, directions, translations and reviewed stops (`simulated: false`). Test the final
+   candidate on site. Do not mark an unvisited stop as real.
+2. Run `npm run check:routes` or expand **Route version** in the admin content check. Record the
+   complete `route-v1:…` value and ordered checkpoint IDs with the field notes for that candidate.
+   Both checks are read-only. The version is a change detector, **not** evidence of a walk.
+3. Only after explicit human approval, add `fieldReview` in the adventure source with `approved: true`,
+   `stops` (the recorded IDs in order) and `version` (the exact recorded string). Use literal values,
+   never a function of live data. Keep evidence and personal details outside the public story.
+   Recheck the version, mobile views, all languages, signage and route-specific tests before release.
 
-Remove the approval and recheck after **any** material change, including a moved stop, new path or
-changed access even when IDs are unchanged. Only changes in stop IDs or order and simulation status
-are detected automatically. A field test is not a guarantee of current conditions.
+The server checks the recorded SHA-256 against the route in the current build. It covers the story
+and city identifiers, distance, meeting area and website start directions, accessibility, instructions,
+ordered chapters and stops, GPS and map positions, simulation flags, verification methods, exact QR
+values, stop names and walking narration in every language. Price, artwork, puzzle and story prose
+are not directions and do not invalidate a review. Keep navigational text in the reviewed fields.
+Changing the fingerprint schema requires a new version prefix and renewed review.
+
+A draft, simulated stop, missing approval or mismatch cannot display **Tested on site**. A stale
+or incomplete approval blocks publication. Remove `fieldReview` to return to a digital demo; never
+just replace the version to silence a mismatch. Review again after any material change, including
+street closures or a QR sign moved in the real world. Software cannot detect those changes or
+revoke a badge on an older offline copy until the device receives updated content.
 
 ## Checks before you open a pull request
 

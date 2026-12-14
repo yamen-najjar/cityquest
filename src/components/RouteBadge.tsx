@@ -1,4 +1,4 @@
-import { routeLabels, routeNotes, type RouteStatus } from '@/content/route-status';
+import { routeLabels, routeNotes, type RouteStatus } from '@/content/route-labels';
 import type { Locale } from '@/i18n/config';
 
 type Props = { status: RouteStatus; locale: Locale; explain?: boolean; paper?: boolean };

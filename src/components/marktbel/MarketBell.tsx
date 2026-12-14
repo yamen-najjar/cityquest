@@ -1,7 +1,7 @@
 'use client';
 
 import { RouteBadge } from '@/components/RouteBadge';
-import { routeStatus, type RouteStatus } from '@/content/route-status';
+import type { RouteStatus } from '@/content/route-labels';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useDuo } from './useDuo';
@@ -13,7 +13,7 @@ import { gradeWithPack, type AnswerPack } from '@/lib/engine/answer-pack';
 import { miniKey, parseMini } from '@/lib/marktbel-solo';
 import { askWorker, recordDownload, type Step } from '@/lib/warm-page';
 
-type Props = { nextCase?: { title: string; route: RouteStatus }; locale: Locale; pack: AnswerPack; offline: Dictionary['game']['offline']; back: string };
+type Props = { route: RouteStatus; nextCase?: { title: string; route: RouteStatus }; locale: Locale; pack: AnswerPack; offline: Dictionary['game']['offline']; back: string };
 const stalls = ['flowers', 'bread', 'cheese'];
 
 function NextCase({ locale, title, route }: { locale: Locale } & NonNullable<Props['nextCase']>) {
@@ -72,7 +72,7 @@ function Download({ t, version }: { t: Props['offline']; version: string }) {
   );
 }
 
-export function MarketBell({ locale, pack, offline, back, nextCase }: Props) {
+export function MarketBell({ route, locale, pack, offline, back, nextCase }: Props) {
   const key = miniKey(pack.version);
   const [solo, setSolo] = useState(-1);
   const [storage, setStorage] = useState(true);
@@ -126,7 +126,7 @@ export function MarketBell({ locale, pack, offline, back, nextCase }: Props) {
       <header className="my-8">
         <p className="eyebrow">{bell.tag[locale]}</p>
         <h1 className="mt-2 font-display text-4xl">{bell.title[locale]}</h1>
-        <p className="mt-3"><RouteBadge status={routeStatus({ slug: 'marktbel' })} locale={locale} /></p>
+        <p className="mt-3"><RouteBadge status={route} locale={locale} /></p>
         <p className="mt-4 text-ivory-dim">{bell.note[locale]}</p>
       </header>
       {!storage && <p role="status">{bell.storage[locale]}</p>}

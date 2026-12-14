@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { adventures } from '@/content/adventures';
+import { routeVersion } from '@/content/route-version.server';
 import { routeLabels, routeNotes, routeStatus } from '@/content/route-status';
 import { locales } from '@/i18n/config';
 import { checkRoutes } from '@/lib/admin/route-check';
@@ -20,7 +21,7 @@ test('only explicit review of all stops in order can label a published route as 
   expect(routeStatus(a)).toBe('digital');
   a.isDemo = false;
   expect(routeStatus(a)).toBe('digital');
-  a.fieldReview = { approved: true, stops: a.chapters.map(c => c.checkpoint.id) };
+  a.fieldReview = { approved: true, version: routeVersion(a)!, stops: a.chapters.map(c => c.checkpoint.id) };
   expect(routeStatus(a)).toBe('tested');
   expect(checkRoutes([a])).toEqual([]);
   expect(routeLabels.tested.nl).toBe('Ter plekke getest');
@@ -36,6 +37,7 @@ test('only explicit review of all stops in order can label a published route as 
   // Even an exact match is not a review if multiple stops use the same ID.
   a.chapters[1]!.checkpoint.id = a.chapters[0]!.checkpoint.id;
   a.fieldReview.stops = a.chapters.map(c => c.checkpoint.id);
+  a.fieldReview.version = routeVersion(a)!;
   expect(routeStatus(a)).toBe('digital');
 });
 

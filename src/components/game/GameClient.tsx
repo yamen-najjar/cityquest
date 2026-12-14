@@ -27,6 +27,7 @@ import { Artifact3D } from './lazy';
 import { applyVariant, nextVariant } from '@/lib/engine/variant';
 import { DIVERGED_EVENT, type DivergedDetail } from '@/lib/engine/answer-client';
 import { rewindTo } from '@/lib/engine/rewind';
+import type { RouteStatus } from '@/content/route-labels';
 import { Finale, PursuitMeter, Results, StartScreen } from './Screens';
 import { useOfflineSupport } from './useOfflineSupport';
 
@@ -36,6 +37,7 @@ type Toast = { id: number; text: string };
 
 export interface GameProps {
   adventure: Adventure;
+  route: RouteStatus;
   locale: Locale;
   cityName: string;
   t: Dictionary['game'];
@@ -45,7 +47,7 @@ export interface GameProps {
   offlineSupport?: boolean;
 }
 
-export function GameClient({ adventure: base, locale, cityName, t, achievements, languageLabel, offlineSupport: offlineEnabled = true }: GameProps) {
+export function GameClient({ adventure: base, route, locale, cityName, t, achievements, languageLabel, offlineSupport: offlineEnabled = true }: GameProps) {
   const [loaded, setLoaded] = useState(false);
   const [p, setP] = useState<Progress | null>(null);
   // The truth the next new game tells: a replay of a solved case draws the next variant.
@@ -384,6 +386,7 @@ export function GameClient({ adventure: base, locale, cityName, t, achievements,
         )}
         {onStart || !p ? (
           <StartScreen
+            route={route}
             a={a}
             locale={locale}
             t={t}
@@ -402,6 +405,7 @@ export function GameClient({ adventure: base, locale, cityName, t, achievements,
           <Results a={a} p={p} locale={locale} cityName={cityName} t={t} achievements={achievements} headingRef={headingRef} onRestart={() => setConfirmRestart(true)} />
         ) : chapter ? (
           <ChapterView
+            route={route}
             seated={seated}
             key={chapter.id}
             a={a}

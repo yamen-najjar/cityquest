@@ -17,5 +17,14 @@ export default async function Mini({ params }: Props) {
   if (!isLocale(locale)) notFound();
   const t = getDictionary(locale);
   const next = getAdventure('het-duivelshuis');
-  return <MarketBell nextCase={next && { title: next.title[locale], route: routeStatus(next) }} locale={locale} pack={await bellPack()} offline={t.game.offline} back={t.cities.back} />;
+  return (
+    <MarketBell
+      route={routeStatus({ slug: 'marktbel' })}
+      nextCase={next && { title: next.title[locale], route: routeStatus(next) }}
+      locale={locale}
+      pack={await bellPack()}
+      offline={t.game.offline}
+      back={t.cities.back}
+    />
+  );
 }

@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { allAdventures } from '@/content/adventures';
 import { answerKeys } from '@/content/answers.server';
+import { routeLabels, routeStatus } from '@/content/route-status';
+import { routeVersion } from '@/content/route-version.server';
 import { missingTranslations } from '@/content/translations';
 import { requireAdmin } from '@/lib/admin/access';
 import { checkRoutes } from '@/lib/admin/route-check';
@@ -14,7 +16,11 @@ export const metadata: Metadata = { title: 'Content check' };
 export default async function AdminContent() {
   await requireAdmin();
   const routes = checkRoutes(allAdventures);
-  const reports = allAdventures.map((a) => checkAdventure(a, answerKeys[a.slug], routes));
+  const reports = allAdventures.map((a) => ({
+    ...checkAdventure(a, answerKeys[a.slug], routes),
+    route: routeStatus(a),
+    version: routeVersion(a),
+  }));
   const errors = reports.reduce((n, r) => n + r.issues.filter((i) => i.level === 'error').length, 0);
   const warnings = reports.reduce((n, r) => n + r.issues.filter((i) => i.level === 'warning').length, 0);
   const missingNl = missingTranslations.nl ?? [];
@@ -52,6 +58,10 @@ export default async function AdminContent() {
                       <td>
                         <b className="font-semibold">{r.title}</b>
                         <span className="block text-xs text-ivory-mute">{r.slug}</span>
+                        <details className="mt-1 text-xs">
+                          <summary className="cursor-pointer text-gold">{routeLabels[r.route].en} · Route version</summary>
+                          <code className="mt-1 block max-w-60 select-all break-all">{r.version ?? 'Incomplete route'}</code>
+                        </details>
                       </td>
                       <td>
                         <Pill tone={r.status}>{r.status}</Pill>

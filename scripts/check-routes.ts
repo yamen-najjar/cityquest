@@ -4,7 +4,8 @@ import { allAdventures } from '../src/content/adventures';
 import { cities } from '../src/content/cities';
 import { bell, puzzles, duo } from '../src/content/marktbel';
 import { getPresentation, presentedSlugs } from '../src/content/presentation';
-import { routeLabels, routeNotes } from '../src/content/route-status';
+import { routeVersion } from '../src/content/route-version.server';
+import { routeLabels, routeNotes, routeStatus } from '../src/content/route-status';
 import { locales } from '../src/i18n/config';
 import { checkRoutes, checkTextsForPublication } from '../src/lib/admin/route-check';
 
@@ -22,6 +23,7 @@ for (const a of allAdventures) {
   const qr = stops.filter(cp => cp?.verification?.includes('qr')).length;
   const simulated = stops.filter(cp => cp?.simulated).length;
   console.log(a.slug + ' [' + a.status + ']: ' + stops.length + ' stops, ' + qr + ' QR, ' + simulated + ' gesimuleerd');
+  console.log('  ' + routeLabels[routeStatus(a)].nl + ' | routeversie: ' + (routeVersion(a) ?? 'onvolledig'));
 }
 console.log('marktbel: thuiszaak, alleen teksten');
 for (const i of issues) console.log('[' + i.level + '] ' + i.slug + ' ' + i.where + ': ' + i.message);
