@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>CityQuest · Arnhem</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:1rem clamp(.8rem,4vw,2rem) 4rem;max-width:48rem;background:#111b26;color:#faf7ec;font:1rem/1.5 system-ui,sans-serif}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap}
+strong,h2{color:#ffb552}h1{font-size:clamp(1.65rem,6vw,2.4rem);line-height:1.15}h2{font-size:1.2rem;margin:0 0 .7rem}
+code{display:block;font-size:.88rem;overflow-wrap:anywhere;direction:ltr;unicode-bidi:isolate;color:#c1d5e7}
+section{margin-block:1rem;border:1px solid #53697c;background:#182736;padding:1rem;border-radius:.9rem}
+section.problem{border-inline-start:.35rem solid #ff9774}
+label{display:block;font-weight:600}
+select,button,textarea{font:inherit;min-height:44px;background:#111b26;color:inherit;border:1px solid #8599ad;border-radius:.45rem;padding:.5rem;max-width:100%}
+textarea{margin-top:.4rem;display:block;width:100%;resize:vertical}
+.row{margin-block:.65rem}
+.row select{flex:1 1 11rem}.row label{flex:1 1 9rem}
+button{cursor:pointer;font-weight:700}button.download{background:#ffb552;color:#101c29;border-color:#ffb552}
+:focus-visible{outline:3px solid white;outline-offset:3px}
+#save{font-weight:600;color:#a6eccd}#save.warn{color:#ffac98}
+progress{display:block;inline-size:100%;accent-color:#ffb552}
+</style>
+</head>
+<body>
+<header><strong>CityQuest · Arnhem</strong><select id="lang" aria-label="Taal">
+<option value="nl">Nederlands</option><option value="en">English</option><option value="de">Deutsch</option><option value="ar">العربية</option>
+</select></header>
+<main>
+<h1 id="heading"></h1>
+<p id="safety"></p>
+<p id="how"></p>
+<p id="privacy"></p>
+<p><strong id="versionLabel"></strong><code id="version"></code></p>
+<progress id="progress" max="24" value="0" aria-labelledby="summary"></progress>
+<p id="summary" role="status"></p>
+<p id="save" role="status"></p>
+<button type="button" class="download"></button>
+<div id="stops"></div>
+<footer><button type="button" class="download"></button><button type="button" id="reset"></button></footer>
+</main>
+<script type="application/json" id="route"><!--ROUTE--></script>
+<script>
+'use strict';
+const copy = {
+  nl: {
+    language:'Taal', heading:'Het Duivelshuis-geheim · Veldproef',
+    safety:'Geen routebeschrijving of goedkeuring. De haltes zijn spelpunten. Blijf op veilig openbaar terrein, noteer alleen bij stilstand en sla onveilige controles over.',
+    how:'Beoordeel GPS vanaf een veilige plek. Probeer de juiste en een verkeerde QR-kaart. Noteer trappen, obstakels en veilige alternatieven.',
+    privacy:'Vul alles handmatig in. Geen sensoren of upload. Noteer geen persoonsgegevens, codes of locatiesporen. Heropen hetzelfde bestand in dezelfde browser. Download je verslag vóór je afsluit.',
+    versionLabel:'Routeversie', tested:'controles uitgevoerd', problems:'problemen', stop:'Halte',
+    gps:'GPS', qr:'QR', access:'Toegankelijkheid', notes:'Notities',
+    pending:'Niet getest', pass:'Geslaagd', problem:'Probleem',
+    local:'Lokaal opgeslagen voor deze routeversie.', empty:'Nog geen notities voor deze versie.',
+    warn:'Niet opgeslagen. Houd dit venster open en download nu je verslag.',
+    download:'Download verslag (.txt)', reset:'Wis deze versie', confirm:'Alle lokale notities en controles voor deze versie wissen?',
+  },
+  en: {
+    language:'Language', heading:'The Devil’s House Secret · Field test',
+    safety:'Not directions or approval. These stops are game locations. Stay in safe public areas, take notes only when stationary and skip unsafe checks.',
+    how:'Check GPS from a safe place. Try the matching QR card and a wrong one. Note steps, obstacles and safe alternatives.',
+    privacy:'Enter results manually. No sensors or uploads. Do not enter personal data, codes or location trails. Reopen the same file in the same browser. Download your report before closing.',
+    versionLabel:'Route version', tested:'checks performed', problems:'issues', stop:'Stop',
+    gps:'GPS', qr:'QR', access:'Accessibility', notes:'Notes',
+    pending:'Not tested', pass:'Passed', problem:'Issue',
+    local:'Saved locally for this route version.', empty:'No notes yet for this version.',
+    warn:'Not saved. Keep this window open and download your report now.',
+    download:'Download report (.txt)', reset:'Clear this version', confirm:'Clear all local notes and checks for this version?',
+  },
+  de: {
+    language:'Sprache', heading:'Das Geheimnis des Teufelshauses · Vor-Ort-Test',
+    safety:'Keine Wegbeschreibung oder Freigabe. Die Stationen sind Spielorte. Bleibe in sicheren öffentlichen Bereichen, notiere nur im Stehen und überspringe unsichere Prüfungen.',
+    how:'Prüfe GPS an einer sicheren Stelle. Teste die richtige und eine falsche QR-Karte. Notiere Stufen, Hindernisse und sichere Alternativen.',
+    privacy:'Alle Ergebnisse von Hand eintragen. Keine Sensoren oder Uploads. Keine persönlichen Daten, Codes oder Standortverläufe notieren. Dieselbe Datei im selben Browser öffnen. Vor dem Schließen den Bericht herunterladen.',
+    versionLabel:'Routenversion', tested:'Prüfungen durchgeführt', problems:'Probleme', stop:'Station',
+    gps:'GPS', qr:'QR', access:'Barrierefreiheit', notes:'Notizen',
+    pending:'Nicht getestet', pass:'Bestanden', problem:'Problem',
+    local:'Lokal für diese Routenversion gespeichert.', empty:'Noch keine Notizen für diese Version.',
+    warn:'Nicht gespeichert. Fenster offen lassen und jetzt den Bericht herunterladen.',
+    download:'Bericht herunterladen (.txt)', reset:'Diese Version löschen', confirm:'Alle lokalen Notizen und Prüfungen dieser Version löschen?',
+  },
+  ar: {
+    language:'اللغة', heading:'سرّ بيت الشيطان · اختبار ميداني',
+    safety:'هذه النقاط جزء من اللعبة وليست إرشادات للتنقل أو اعتمادًا للمسار. ابقَ في مكان عام وآمن، وتوقف قبل تدوين الملاحظات وتجاوز أي اختبار غير آمن.',
+    how:'اختبر تحديد الموقع من مكان آمن، وجرّب بطاقة الرمز الصحيحة وأخرى خاطئة. دوّن الدرج والعوائق والبدائل الآمنة.',
+    privacy:'سجّل النتائج يدويًا. لا تُستخدم مستشعرات ولا تُرفع بيانات. لا تُدخل بيانات شخصية أو رموزًا أو سجلًا لتحركاتك. افتح الملف نفسه في المتصفح نفسه، ونزّل التقرير قبل الإغلاق.',
+    versionLabel:'نسخة المسار', tested:'فحوصات أُجريت', problems:'مشكلات', stop:'المحطة',
+    gps:'تحديد الموقع', qr:'رمز الاستجابة السريعة', access:'إمكانية الوصول', notes:'الملاحظات',
+    pending:'لم يُختبر', pass:'ناجح', problem:'مشكلة',
+    local:'حُفظ محليًا لنسخة المسار هذه.', empty:'لا توجد ملاحظات لهذه النسخة بعد.',
+    warn:'لم يُحفظ. أبقِ النافذة مفتوحة ونزّل التقرير الآن.',
+    download:'تنزيل التقرير (.txt)', reset:'مسح هذه النسخة', confirm:'هل تريد مسح جميع الملاحظات والنتائج المحلية لهذه النسخة؟',
+  },
+};
+const el = id => document.getElementById(id);
+const { stops, version } = JSON.parse(el('route').textContent);
+const key = 'cityquest:field:het-duivelshuis:' + version;
+const checks = ['gps','qr','access'];
+const options = ['pending','pass','problem'];
+const blank = () => stops.map(s => ({ id:s.id, gps:'pending', qr:'pending', access:'pending', notes:'' }));
+let rows = blank(), language = 'nl', saved = 'empty';
+try {
+  const raw = localStorage.getItem(key);
+  if (raw !== null) {
+    const data = JSON.parse(raw);
+    if (!Array.isArray(data.rows) || data.rows.length !== stops.length ||
+        !data.rows.every((row,i) => row?.id === stops[i].id && checks.every(k => options.includes(row[k])) &&
+          typeof row.notes === 'string' && row.notes.length <= 1000)) throw Error();
+    rows = data.rows;
+    if (Object.hasOwn(copy, data.language)) language = data.language;
+    saved = 'local';
+  }
+} catch { saved = 'warn'; }
+
+function summary() {
+  const t = copy[language];
+  const values = rows.flatMap(row => checks.map(k => row[k]));
+  const count = values.filter(v => v !== 'pending').length;
+  el('progress').value = count;
+  el('summary').textContent = count + '/' + values.length + ' ' + t.tested + ' · ' + t.problems + ': ' + values.filter(v => v === 'problem').length;
+  el('save').textContent = t[saved];
+  el('save').classList.toggle('warn', saved === 'warn');
+}
+function persist() {
+  try {
+    localStorage.setItem(key, JSON.stringify({ rows, language }));
+    saved = 'local';
+  } catch { saved = 'warn'; }
+  summary();
+}
+function render() {
+  const t = copy[language];
+  document.documentElement.lang = language;
+  document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+  document.title = 'CityQuest · Arnhem · ' + t.heading;
+  el('lang').value = language;
+  el('lang').setAttribute('aria-label', t.language);
+  for (const id of ['heading','safety','how','privacy','versionLabel','reset']) el(id).textContent = t[id];
+  el('version').textContent = version;
+  document.querySelectorAll('.download').forEach(button => button.textContent = t.download);
+  el('stops').replaceChildren();
+  stops.forEach((s,i) => {
+    const row = rows[i];
+    const section = document.createElement('section');
+    const heading = document.createElement('h2');
+    heading.id = 'stop-' + i;
+    heading.textContent = t.stop + ' ' + (i+1) + ' · ' + s.name[language];
+    section.setAttribute('aria-labelledby', heading.id);
+    section.append(heading);
+    const style = () => section.classList.toggle('problem', checks.some(k => row[k] === 'problem'));
+    style();
+    for (const k of [...checks,'notes']) {
+      const field = document.createElement('div');
+      const label = document.createElement('label');
+      const input = document.createElement(k === 'notes' ? 'textarea' : 'select');
+      label.textContent = t[k];
+      label.htmlFor = input.id = k + '-' + i;
+      if (k === 'notes') {
+        input.maxLength = 1000;
+        input.rows = 3;
+        input.dir = 'auto';
+      } else {
+        field.className = 'row';
+        options.forEach(value => input.add(new Option(t[value], value)));
+      }
+      input.value = row[k];
+      input.addEventListener(k === 'notes' ? 'input' : 'change', () => {
+        row[k] = input.value;
+        style();
+        persist();
+      });
+      field.append(label, input);
+      section.append(field);
+    }
+    el('stops').append(section);
+  });
+  summary();
+}
+el('lang').onchange = e => { language = e.target.value; render(); persist(); };
+el('reset').onclick = () => {
+  if (!confirm(copy[language].confirm)) return;
+  try { localStorage.removeItem(key); }
+  catch { saved = 'warn'; summary(); return; }
+  rows = blank();
+  saved = 'empty';
+  render();
+};
+function download() {
+  const t = copy[language];
+  const lines = [document.title, t.versionLabel + ': ' + version, t.safety, el('summary').textContent];
+  rows.forEach((row,i) => {
+    lines.push('', t.stop + ' ' + (i+1) + ' · ' + stops[i].name[language] + ' [' + stops[i].id + ']');
+    for (const k of checks) lines.push(t[k] + ': ' + t[row[k]]);
+    lines.push(t.notes + ': ' + row.notes);
+  });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lines.join('\n') + '\n'], { type:'text/plain;charset=utf-8' }));
+  a.download = 'CityQuest-Arnhem-' + version.slice(-12) + '.txt';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+document.querySelectorAll('.download').forEach(button => button.onclick = download);
+render();
+</script>
+</body>
+</html>

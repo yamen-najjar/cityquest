@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "pilot": "node scripts/marktbel-pilot.mjs",
+    "checklist:arnhem": "jiti scripts/arnhem-checklist.ts",
     "check:routes": "jiti scripts/check-routes.ts",
     "prebuild": "npm run check:routes",
     "build": "next build",

@@ -2,6 +2,26 @@
 
 **Niet vrijgegeven als wandelroute.** De acht spelpinnen zijn testdata, geen verzamellocaties. De zeven rechte lijnen samen zijn al circa 6,36 km (grootcirkelafstand, R = 6.371 km); een begaanbare weg, omleiding of alternatief kan langer zijn. De eerdere vermelding van 5 km en een tweede, afwijkend startpunt zijn daarom weggelaten. De speelduur is geen looptijdgarantie.
 
+## Privéchecklist zonder internet
+
+Draai na installatie van de afhankelijkheden in de projectmap:
+
+```sh
+npm run checklist:arnhem
+```
+
+Open `.cityquest-local/CityQuest-Arnhem-checklist.html` in een browser met JavaScript, niet in
+een bestandsvoorbeeld. Het bestand is zelfstandig: geen server, account, locatiepermissie of upload.
+Test vooraf met een proefnotitie, sluit de tab en open hetzelfde bestand offline in hetzelfde
+browserprofiel. Lokale opslag van bestanden verschilt per browser en kan bij een gewijzigde
+bestandsnaam of in privémodus wegvallen. Bij een waarschuwing: download vóór je afsluit.
+
+Vul per halte GPS, QR en toegankelijkheid afzonderlijk in en beschrijf eventuele problemen.
+**Download verslag** bewaart een leesbaar tekstbestand met de routeversie en acht haltes; stuur
+geen namen, codes of locatiesporen mee. Download ook voordat je een nieuw checklistbestand maakt:
+een andere routeversie begint leeg. **Wis deze versie** verwijdert na bevestiging alleen de huidige
+versie. Een ingevuld verslag is geen routegoedkeuring. Bewaar bestand en verslag privé.
+
 ## Voor de begeleider
 
 1. Open [het veldboek en de acht QR-kaarten](arnhem/veldboek.html) met de SVG-bestanden ernaast, of print het bijbehorende PDF-bestand op A4, ware grootte. Houd de kaarten zelf vast. Plak niets op gebouwen of straatmeubilair. De codes zijn géén links en geen bewijs van aanwezigheid.
