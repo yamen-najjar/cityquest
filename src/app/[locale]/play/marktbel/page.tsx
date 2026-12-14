@@ -10,7 +10,14 @@ import { getDictionary } from '@/i18n/dictionary';
 type Props = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
-  return { title: isLocale(locale) ? bell.title[locale] : 'CityQuest' };
+  return {
+    title: isLocale(locale) ? bell.title[locale] : 'CityQuest',
+    // This stateful screen is not a second edition of the landing page or the homepage.
+    robots: { index: false, follow: true },
+    description: null,
+    alternates: null,
+    openGraph: null,
+  };
 }
 export default async function Mini({ params }: Props) {
   const { locale } = await params;

@@ -17,7 +17,7 @@ for (const l of locales) {
     const pages = new Map([
       ['', t.home.heroTitle], ['/cities', t.cities.title], ['/adventures', t.catalog.title],
       ['/dashboard', t.dashboard.title], ['/offline', t.offlinePage.title], ['/account', t.account.title],
-      ['/play/marktbel', bell.title[l]], ['/no-such-page', t.notFound.title],
+      ['/adventures/marktbel', bell.title[l]], ['/play/marktbel', bell.title[l]], ['/no-such-page', t.notFound.title],
     ]);
     for (const c of cities) pages.set('/cities/' + c.slug, c.name[l]);
     for (const a of adventures) {

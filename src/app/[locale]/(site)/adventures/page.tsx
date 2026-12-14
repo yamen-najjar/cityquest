@@ -1,3 +1,4 @@
+import { bellLanding, bellLandingPath } from '@/content/marktbel-landing';
 import { RouteBadge } from '@/components/RouteBadge';
 import { routeStatus } from '@/content/route-status';
 import { bell, duo } from '@/content/marktbel';
@@ -142,7 +143,10 @@ export default async function CatalogPage({ params, searchParams }: Props) {
                           <p className="av-dateline"><PlaceMark />{bell.tag[locale]}<RouteBadge status={routeStatus(a)} locale={locale} /></p>
                           <h3 id="t-marktbel" className="av-title"><Link href={href}>{a.title[locale]}</Link></h3>
                           <p className="av-hook">{a.tagline[locale]}</p>
-                          <p className="av-more"><Link className="tp-btn" href={href}>{bell.start[locale]}<Arrow /></Link></p>
+                          <p className="av-more flex flex-wrap items-center gap-x-6 gap-y-2">
+                            <Link className="tp-btn" href={href}>{bell.start[locale]}<Arrow /></Link>
+                            <Link className="tp-textlink" href={`/${locale}${bellLandingPath}`}>{bellLanding.about[locale]}</Link>
+                          </p>
                         </div>
                         <div className="av-facts">
                           <dl>

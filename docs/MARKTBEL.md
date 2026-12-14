@@ -28,6 +28,21 @@ verschijnen. Voor de duocontrole hieronder pas je dit alleen toe in het tweede v
 Schakel niet de wifi uit als test: de lokale server blijft bereikbaar. Dit is netwerksimulatie,
 geen echte telefoonproef. Registreer technische bevindingen los van de papieren speelduur.
 
+## Publieke speluitleg en vindbaarheid
+
+Via **Over de marktbel** op de startpagina, in de catalogus en op de Arnhem-pagina kom je op
+`/{taal}/adventures/marktbel` (nl, en, de, ar). Houd deze introductie vrij van oplossingen en
+spelgegevens. Alleen de introductie hoort in de sitemap; de directe spelknoppen en **Speel verder**
+blijven naar `/{taal}/play/marktbel` wijzen. De vier exacte uitzonderingen in `robots.txt` laten
+zoekmachines op dat spelscherm de instructie `noindex` lezen. Andere spelpaden blijven uitgesloten.
+
+Stel vóór een publieke build `NEXT_PUBLIC_SITE_URL` in op de definitieve HTTPS-oorsprong zonder
+taalpad, zodat canonicals, taalalternatieven, linkvoorbeelden en sitemap dezelfde basis gebruiken.
+Een testomgeving met `NEXT_PUBLIC_CQ_STAGE` blijft bewust sitebreed op `noindex` staan.
+Controleer lokaal in een aparte, schone kopie zonder draaiende pilot of stage-instellingen:
+`npx playwright test marktbel-landing.spec.ts`. Deze test controleert de server-HTML zonder JavaScript
+en loopt vanuit de site door tot de eerste puzzel. Hij meet geen indexering of zoekpositie.
+
 ## Speluitleg voor de begeleider
 
 Kies **Speel De verdwenen marktbel** op de startpagina. De zaak staat ook in het stedenoverzicht,

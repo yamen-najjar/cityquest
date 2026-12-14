@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { adventures, allAdventures } from '@/content/adventures';
+import { bellLanding } from '@/content/marktbel-landing';
 import { bell, puzzles, duo } from '@/content/marktbel';
 import { photoList } from '@/content/photos';
 import { presentedSlugs, getPresentation, getCityPresentation } from '@/content/presentation';
@@ -51,7 +52,7 @@ describe('dictionaries', () => {
 describe('content translations', () => {
   it('checks nested fields including partial locale maps, empty lines and fallback translations', () => {
     const content = {
-      allAdventures, cities, meta, bell, puzzles, duo, routeLabels, routeNotes, photoList,
+      allAdventures, cities, meta, bell, bellLanding, puzzles, duo, routeLabels, routeNotes, photoList,
       stories: presentedSlugs.map(getPresentation),
       cityCards: cities.map(c => getCityPresentation(c.slug)),
     };

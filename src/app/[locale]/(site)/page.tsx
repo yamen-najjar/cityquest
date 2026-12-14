@@ -1,3 +1,4 @@
+import { bellLanding, bellLandingPath } from '@/content/marktbel-landing';
 import { RouteBadge } from '@/components/RouteBadge';
 import { routeStatus } from '@/content/route-status';
 import Image from 'next/image';
@@ -100,6 +101,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <span>{bell.action[locale]}</span>
                 <Arrow />
               </Link>
+              <Link className="tp-textlink" href={`/${locale}${bellLandingPath}`}>{bellLanding.about[locale]}</Link>
               <a className="tp-textlink" href="#verhalen">
                 {t.home.heroStories}
               </a>
