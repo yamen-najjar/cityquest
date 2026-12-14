@@ -572,7 +572,7 @@ const en = {
     sendLink: 'Send sign-in link',
     sending: 'Sending…',
     sentTitle: 'Check your email',
-    sentText: 'We sent a sign-in link to {email}. Open it on this device to finish signing in.',
+    sentText: 'We sent a sign-in link to {email}. Open it in the same browser to finish signing in.',
     resend: 'Use a different email',
     invalidEmail: 'Please enter a valid email address.',
     unavailable: 'Sign-in is not available here yet. You can play without an account.',

@@ -3,6 +3,13 @@ import { isLocale, defaultLocale } from '@/i18n/config';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/server';
 
+// Next's internal request URL may differ from the browser origin (for example
+// localhost vs 127.0.0.1). A validated, root-relative Location keeps the session
+// cookie on the same host without having to reconstruct a public origin.
+function accountRedirect(path: string) {
+  return new NextResponse(null, { status: 303, headers: { Location: path, 'Cache-Control': 'no-store' } });
+}
+
 /**
  * Where the magic link lands. Supabase appends a one-time `code`; we exchange it for a session (the
  * cookies are written on the redirect response) and send the player on to `next`. An invalid or expired
@@ -23,9 +30,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ locale: 
     try {
       const supabase = await createClient();
       const { error } = await supabase.auth.exchangeCodeForSession(code);
-      if (!error) return NextResponse.redirect(new URL(safeNext, url.origin));
+      if (!error) return accountRedirect(safeNext);
     } catch { /* Show the localized callback error below if the service is unreachable. */ }
   }
 
-  return NextResponse.redirect(new URL(`/${locale}/account?error=callback`, url.origin));
+  return accountRedirect(`/${locale}/account?error=callback`);
 }

@@ -31,8 +31,8 @@ export function SignInForm({ locale, t }: { locale: Locale; t: Dictionary['accou
     setError('');
     try {
       const supabase = createClient();
-      const next = `/${locale}/account`;
-      const emailRedirectTo = `${window.location.origin}/${locale}/auth/callback?next=${encodeURIComponent(next)}`;
+      // The callback already defaults to this locale’s account. The email also uses its path.
+      const emailRedirectTo = `${window.location.origin}/${locale}/auth/callback`;
       const result = await supabase.auth.signInWithOtp({ email: value, options: { emailRedirectTo } });
       if (!result.error) {
         setStatus('sent');

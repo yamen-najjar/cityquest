@@ -576,7 +576,7 @@ const nl: Dictionary = {
     sendLink: 'Inloglink versturen',
     sending: 'Versturen…',
     sentTitle: 'Check je e-mail',
-    sentText: 'We hebben een inloglink naar {email} gestuurd. Open hem op dit apparaat om het inloggen af te ronden.',
+    sentText: 'We hebben een inloglink naar {email} gestuurd. Open hem in dezelfde browser om het inloggen af te ronden.',
     resend: 'Ander e-mailadres gebruiken',
     invalidEmail: 'Vul een geldig e-mailadres in.',
     unavailable: 'Inloggen is hier nog niet beschikbaar. Je kunt zonder account spelen.',

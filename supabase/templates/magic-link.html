@@ -1,0 +1,16 @@
+{{- $nl := eq .RedirectTo (printf "%s/nl/auth/callback" .SiteURL) "http://localhost:3100/nl/auth/callback" "http://127.0.0.1:3100/nl/auth/callback" "http://127.0.0.1:3000/nl/auth/callback" -}}
+{{- $de := eq .RedirectTo (printf "%s/de/auth/callback" .SiteURL) "http://localhost:3100/de/auth/callback" "http://127.0.0.1:3100/de/auth/callback" "http://127.0.0.1:3000/de/auth/callback" -}}
+{{- $ar := eq .RedirectTo (printf "%s/ar/auth/callback" .SiteURL) "http://localhost:3100/ar/auth/callback" "http://127.0.0.1:3100/ar/auth/callback" "http://127.0.0.1:3000/ar/auth/callback" -}}
+<!doctype html>
+<html lang="{{ if $nl }}nl{{ else if $de }}de{{ else if $ar }}ar{{ else }}en{{ end }}" dir="{{ if $ar }}rtl{{ else }}ltr{{ end }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;padding:24px 16px;background:#f8f5eb;color:#17233c;font:16px/1.6 Arial,sans-serif">
+  <div style="max-width:480px;margin:auto">
+    <strong dir="ltr">CityQuest</strong>
+    <h1 style="font-size:24px">{{ if $nl }}Inloggen bij CityQuest{{ else if $de }}Bei CityQuest anmelden{{ else if $ar }}تسجيل الدخول إلى CityQuest{{ else }}Sign in to CityQuest{{ end }}</h1>
+    <p>{{ if $nl }}Open deze eenmalige link in dezelfde browser waarin je hem hebt aangevraagd.{{ else if $de }}Öffne diesen einmaligen Link in dem Browser, in dem du ihn angefordert hast.{{ else if $ar }}افتح هذا الرابط في المتصفح نفسه الذي طلبته منه. يُستخدم الرابط مرة واحدة فقط.{{ else }}Open this one-time link in the same browser you used to request it.{{ end }}</p>
+    <p><a style="display:inline-block;padding:12px 20px;background:#17233c;color:white;border-radius:8px;font-weight:bold" href="{{ .ConfirmationURL }}">{{ if $nl }}Inloggen{{ else if $de }}Anmelden{{ else if $ar }}تسجيل الدخول{{ else }}Sign in{{ end }}</a></p>
+    <p>{{ if $nl }}Heb je deze link niet aangevraagd? Dan kun je deze e-mail negeren.{{ else if $de }}Du hast diesen Link nicht angefordert? Dann kannst du diese E-Mail ignorieren.{{ else if $ar }}إذا لم تطلب هذا الرابط، يمكنك تجاهل هذه الرسالة.{{ else }}If you didn’t request this link, you can ignore this email.{{ end }}</p>
+  </div>
+</body>
+</html>

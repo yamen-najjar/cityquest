@@ -76,6 +76,7 @@ npm run typecheck    # TypeScript, strict
 npm run check:routes # route data, active QR uniqueness and translations; automatic before npm run build
 npm run build
 npm run test:e2e     # browser tests (Playwright) on desktop and a phone viewport
+npm run test:login   # isolated local Supabase + Mailpit and Chrome; see docs/LANGUAGE-AUDIT.md
 ```
 
 The browser tests use the **Chrome already installed** on the machine (`channel: 'chrome'`), so nothing

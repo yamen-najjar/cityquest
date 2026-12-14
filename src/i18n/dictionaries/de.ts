@@ -578,7 +578,7 @@ const de: Dictionary = {
     sendLink: 'Anmeldelink senden',
     sending: 'Wird gesendet…',
     sentTitle: 'Sieh in deinem Postfach nach',
-    sentText: 'Wir haben einen Anmeldelink an {email} gesendet. Öffne ihn auf diesem Gerät, um die Anmeldung abzuschließen.',
+    sentText: 'Wir haben einen Anmeldelink an {email} gesendet. Öffne ihn in demselben Browser, um die Anmeldung abzuschließen.',
     resend: 'Andere E-Mail-Adresse verwenden',
     invalidEmail: 'Bitte gib eine gültige E-Mail-Adresse ein.',
     unavailable: 'Anmelden ist hier noch nicht verfügbar. Du kannst ohne Konto spielen.',

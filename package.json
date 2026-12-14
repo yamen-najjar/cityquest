@@ -13,6 +13,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:login": "node scripts/test-login.mjs",
     "test:e2e": "playwright test"
   },
   "engines": {
