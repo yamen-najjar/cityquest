@@ -1,3 +1,4 @@
+import { routeStatus } from '@/content/route-status';
 import { getAdventure } from '@/content/adventures';
 import { notFound } from 'next/navigation';
 import { MarketBell } from '@/components/marktbel/MarketBell';
@@ -16,5 +17,5 @@ export default async function Mini({ params }: Props) {
   if (!isLocale(locale)) notFound();
   const t = getDictionary(locale);
   const next = getAdventure('het-duivelshuis');
-  return <MarketBell nextTitle={next?.title[locale]} locale={locale} pack={await bellPack()} offline={t.game.offline} back={t.cities.back} />;
+  return <MarketBell nextCase={next && { title: next.title[locale], route: routeStatus(next) }} locale={locale} pack={await bellPack()} offline={t.game.offline} back={t.cities.back} />;
 }

@@ -1,5 +1,7 @@
 'use client';
 
+import { RouteBadge } from '@/components/RouteBadge';
+import { routeStatus } from '@/content/route-status';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Adventure, Chapter } from '@/content/types';
@@ -254,6 +256,7 @@ export function ChapterView({
           <h2 id="cp-title" className="eyebrow">
             {t.checkpoint}
           </h2>
+          <RouteBadge status={routeStatus(a)} locale={locale} explain />
           {chapter.checkpoint.coordinates ? (
             <RealMap chapters={a.chapters} current={index} solved={p.solved} locale={locale} labels={{ title: t.map, note: t.mapNote, destination: t.destination, done: t.done }} userPosition={userPosition} />
           ) : three ? (

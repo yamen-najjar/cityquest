@@ -19,6 +19,7 @@ for (const locale of locales) test('home resumes a local mini case in ' + locale
   await home.goto('/' + locale);
   const resume = home.locator('.hm-he').getByRole('link', { name: labels[locale] + ' ' + bell.title[locale] });
   await expect(resume).toHaveAttribute('href', '/' + locale + '/play/marktbel#solo');
+  await expect(resume.locator('[data-route-status="home"]')).toBeVisible();
   await expect(home.locator('.hm-he').getByRole('link', { name: bell.action[locale] })).toBeVisible();
   await noHorizontalScroll(home);
   await resume.press('Enter');
@@ -45,6 +46,7 @@ test('latest playable save wins across games and opens a full case directly from
   await home.goto('/en');
   const link = home.locator('.hm-resume');
   await expect(link).toHaveText(/The Devil’s House Secret/);
+  await expect(link.locator('[data-route-status="digital"]')).toBeVisible();
   await expect(home.getByText(/Secret Owls/)).toHaveCount(0);
   await link.click();
   await expect(home.getByRole('heading', { level: 1 })).toHaveText('The Anonymous Message');

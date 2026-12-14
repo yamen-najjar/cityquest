@@ -52,7 +52,7 @@ const nl: Dictionary = {
     phoneGameAlt:
       'Spelscherm: het telefoonvenster in het spel, met de tabbladen Berichten, Bestanden en Browser en een eerste bericht van een onbekend nummer.',
     demoNote:
-      'De demo hierboven is {title}; ook de andere verhalen hebben een demo. De controlepunten zijn gesimuleerd, dus je kunt ze overal spelen, ook thuis.',
+      'Je speelt {title} met gesimuleerde controlepunten. Dat kan overal, ook thuis.',
     practicalTitle: 'Praktisch',
     bringLabel: 'Meenemen',
     bring: 'Een opgeladen telefoon, schoenen om in te lopen, een pen als je het zaakdossier print, en iemand om mee te discussiëren.',
@@ -67,7 +67,7 @@ const nl: Dictionary = {
     languagesGroup: '{titles}: {languages}.',
     statusLabel: 'Waar we staan',
     status:
-      'CityQuest is een prototype en kopen kan nog niet. De demo gebruikt gesimuleerde controlepunten en geen enkele route is al te voet gecontroleerd, dus gebruik hem niet als routebeschrijving.',
+      'CityQuest is een prototype en kopen kan nog niet. Kijk per zaak of de route op locatie is gecontroleerd. Gebruik een digitale demo niet als routebeschrijving.',
     faqTitle: 'Vragen',
     faq: [
       { q: 'Wat heb ik nodig om te spelen?', a: 'Een smartphone met een browser. Een app is niet nodig. De demo kun je overal spelen.' },

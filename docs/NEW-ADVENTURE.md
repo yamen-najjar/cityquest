@@ -63,6 +63,24 @@ A passing report is **not outdoor clearance**. Simulated stops are counted separ
 check safety and accessibility, test real GPS and the printed codes on site and record the results
 before changing its status. For Arnhem see [the pilot checklist](ARNHEM-PILOT.md).
 
+## Player-facing route status
+
+Use `routeStatus` in `src/content/route-status.ts` for every view. New stories default to **Digital demo**.
+Marktbel is a **Play at home** case, not a walk. Price, access, play mode, GPS, QR and a green
+`npm run check:routes` never grant field approval.
+
+Only after the **entire** route has been walked, safety, accessibility, GPS and any QR codes checked
+and the result explicitly approved, update the story in `src/content/adventures/`. Set each reviewed
+checkpoint to `simulated: false`. Add `fieldReview` with `approved: true` and `stops`: the **recorded**
+checkpoint IDs in walking order. Do not generate the list from live chapter data. Keep evidence,
+personal details and field notes outside the public story. A draft, simulated stop or mismatch
+cannot show **Tested on site**. Update meeting points, safety advice, translations, maps and tests
+together, and verify all language versions on mobile before release.
+
+Remove the approval and recheck after **any** material change, including a moved stop, new path or
+changed access even when IDs are unchanged. Only changes in stop IDs or order and simulation status
+are detected automatically. A field test is not a guarantee of current conditions.
+
 ## Checks before you open a pull request
 
 ```

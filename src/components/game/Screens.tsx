@@ -1,5 +1,7 @@
 'use client';
 
+import { RouteBadge } from '@/components/RouteBadge';
+import { routeStatus } from '@/content/route-status';
 import Link from 'next/link';
 import { useState } from 'react';
 import type { Adventure } from '@/content/types';
@@ -55,6 +57,7 @@ export function StartScreen({
           <h1 ref={headingRef} tabIndex={-1} className="mt-2 font-display text-4xl font-semibold sm:text-5xl">
             {a.title[locale]}
           </h1>
+          <p className="mt-3"><RouteBadge status={routeStatus(a)} locale={locale} explain /></p>
           <p className="mt-3 text-lg text-ivory">{a.tagline[locale]}</p>
           <p className="mt-4 text-sm text-gold">
             {fmt(t.briefing.facts, {

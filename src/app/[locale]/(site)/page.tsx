@@ -1,3 +1,5 @@
+import { RouteBadge } from '@/components/RouteBadge';
+import { routeStatus } from '@/content/route-status';
 import Image from 'next/image';
 import { Fragment } from 'react';
 import Link from 'next/link';
@@ -81,15 +83,16 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <circle cx="7" cy="7" r="2" fill="#f29f3a" />
               </svg>
               <span>{bell.tag[locale]}</span>
+              <RouteBadge status={routeStatus({ slug: 'marktbel' })} locale={locale} />
             </p>
             <h1 id="hero-title" className="hm-hero-title">
               {t.home.heroTitle}
             </h1>
             <p className="hm-hero-sub">{bell.invitation[locale]}</p>
             <ContinueCase locale={locale} label={t.home.resume} catalogue={[
-              { slug: 'marktbel', title: bell.title[locale], chapters: [] },
+              { slug: 'marktbel', title: bell.title[locale], chapters: [], route: routeStatus({ slug: 'marktbel' }) },
               ...adventures.filter(a => a.isDemo && a.languages.includes(locale)).map(a => ({
-                slug: a.slug, title: a.title[locale], chapters: a.chapters.map(c => c.id),
+                slug: a.slug, title: a.title[locale], route: routeStatus(a), chapters: a.chapters.map(c => c.id),
               })),
             ]} />
             <div className="hm-hero-actions">
@@ -141,7 +144,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <li key={a.slug}>
                 <a href={`#${a.slug}`}>
                   <span className={`hm-index__city${i > 0 && stories[i - 1]?.city === a.city ? ' hm-is-repeat' : ''}`}>{getCity(a.city)?.name[locale]}</span>
-                  <span className="hm-index__title">{a.title[locale]}</span>
+                  <span className="hm-index__title">{a.title[locale]}<span className="mt-2 block"><RouteBadge status={routeStatus(a)} locale={locale} /></span></span>
                   <span className="hm-index__meta">{fmt(t.units.minutes, { min: a.durationMinutes.min, max: a.durationMinutes.max })}</span>
                 </a>
               </li>
@@ -212,7 +215,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 </figure>
                 <div className="hm-story__body tp-wrap">
                   <div className="hm-story__head">
-                    <p className="hm-story__place">{city} · {p.startLine[locale]}</p>
+                    <p className="hm-story__place"><RouteBadge status={routeStatus(a)} locale={locale} /> {city} · {p.startLine[locale]}</p>
                     <h3 className="hm-story__title" id={`${a.slug}-title`}>
                       <Link href={href}>{a.title[locale]}</Link>
                     </h3>
@@ -238,7 +241,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 {caption}
               </figure>
               <div className="hm-story__body">
-                <p className="hm-story__place">{city} · {p.startLine[locale]}</p>
+                <p className="hm-story__place"><RouteBadge status={routeStatus(a)} locale={locale} /> {city} · {p.startLine[locale]}</p>
                 <h3 className="hm-story__title" id={`${a.slug}-title`}>
                   <Link href={href}>{a.title[locale]}</Link>
                 </h3>
@@ -283,11 +286,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               ))}
             </div>
             <div className="hm-play__cta">
+              <RouteBadge status={routeStatus(hero)} locale={locale} />
               <Link className="tp-btn" href={`/${locale}/play/${hero.slug}`}>
                 {t.adventure.play}
                 <Arrow />
               </Link>
-              <p>{fmt(t.home.demoNote, { title: hero.title[locale] })}</p>
+              {routeStatus(hero) === 'digital' && <p>{fmt(t.home.demoNote, { title: hero.title[locale] })}</p>}
             </div>
           </div>
         </div>

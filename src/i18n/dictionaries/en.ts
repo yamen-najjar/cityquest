@@ -49,7 +49,7 @@ const en = {
     phoneGameAlt:
       'Game screen: the phone window in the game, with the tabs Messages, Files and Browser and a first message from an unknown number.',
     demoNote:
-      'The demo above is {title}; the other stories have a demo too. The checkpoints are simulated, so you can play them anywhere, at home too.',
+      'You can play {title} anywhere, including at home. Its checkpoints are simulated.',
     practicalTitle: 'Practical',
     bringLabel: 'What to bring',
     bring: 'A charged phone, shoes you can walk in, a pen if you print the case dossier, and someone to argue with.',
@@ -64,7 +64,7 @@ const en = {
     languagesGroup: '{titles}: {languages}.',
     statusLabel: 'Where we stand',
     status:
-      'CityQuest is a prototype and you cannot buy yet. The demo uses simulated checkpoints and no route has been walked and checked yet, so do not use it as directions.',
+      'CityQuest is a prototype. Purchases are not available yet. Check each case to see whether its route has been tested on site. Do not use a digital demo for directions.',
     faqTitle: 'Questions',
     faq: [
       { q: 'What do I need to play?', a: 'A smartphone with a browser. No app is needed. You can play the demo anywhere.' },

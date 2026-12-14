@@ -4,11 +4,13 @@ import { allAdventures } from '../src/content/adventures';
 import { cities } from '../src/content/cities';
 import { bell, puzzles, duo } from '../src/content/marktbel';
 import { getPresentation, presentedSlugs } from '../src/content/presentation';
+import { routeLabels, routeNotes } from '../src/content/route-status';
 import { locales } from '../src/i18n/config';
 import { checkRoutes, checkTextsForPublication } from '../src/lib/admin/route-check';
 
 const issues = [
   ...checkRoutes(allAdventures),
+  ...checkTextsForPublication('route-status', { routeLabels, routeNotes }),
   ...checkTextsForPublication('marktbel', { bell, puzzles, duo }),
   ...cities.flatMap(city => checkTextsForPublication('cities/' + city.slug, city)),
   ...presentedSlugs.flatMap(slug => checkTextsForPublication(slug + '/presentation', getPresentation(slug))),

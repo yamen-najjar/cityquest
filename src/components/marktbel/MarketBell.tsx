@@ -1,5 +1,7 @@
 'use client';
 
+import { RouteBadge } from '@/components/RouteBadge';
+import { routeStatus, type RouteStatus } from '@/content/route-status';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useDuo } from './useDuo';
@@ -11,10 +13,10 @@ import { gradeWithPack, type AnswerPack } from '@/lib/engine/answer-pack';
 import { miniKey, parseMini } from '@/lib/marktbel-solo';
 import { askWorker, recordDownload, type Step } from '@/lib/warm-page';
 
-type Props = { nextTitle?: string; locale: Locale; pack: AnswerPack; offline: Dictionary['game']['offline']; back: string };
+type Props = { nextCase?: { title: string; route: RouteStatus }; locale: Locale; pack: AnswerPack; offline: Dictionary['game']['offline']; back: string };
 const stalls = ['flowers', 'bread', 'cheese'];
 
-function NextCase({ locale, title }: { locale: Locale; title: string }) {
+function NextCase({ locale, title, route }: { locale: Locale } & NonNullable<Props['nextCase']>) {
   const [online, setOnline] = useState(false);
   useEffect(() => {
     const refresh = () => setOnline(navigator.onLine);
@@ -29,7 +31,8 @@ function NextCase({ locale, title }: { locale: Locale; title: string }) {
   return (
     <aside className="space-y-3 border-t border-gold/30 pt-5">
       <h3 className="eyebrow">{bell.next[locale]}</h3>
-      <p className="text-ivory-dim">{bell.nextNote[locale]}</p>
+      <RouteBadge status={route} locale={locale} />
+      {route === 'digital' && <p className="text-ivory-dim">{bell.nextNote[locale]}</p>}
       <div role="status">
         {online ? (
           <Link className="btn-gold max-w-full whitespace-normal text-center" prefetch={false}
@@ -69,7 +72,7 @@ function Download({ t, version }: { t: Props['offline']; version: string }) {
   );
 }
 
-export function MarketBell({ locale, pack, offline, back, nextTitle }: Props) {
+export function MarketBell({ locale, pack, offline, back, nextCase }: Props) {
   const key = miniKey(pack.version);
   const [solo, setSolo] = useState(-1);
   const [storage, setStorage] = useState(true);
@@ -123,6 +126,7 @@ export function MarketBell({ locale, pack, offline, back, nextTitle }: Props) {
       <header className="my-8">
         <p className="eyebrow">{bell.tag[locale]}</p>
         <h1 className="mt-2 font-display text-4xl">{bell.title[locale]}</h1>
+        <p className="mt-3"><RouteBadge status={routeStatus({ slug: 'marktbel' })} locale={locale} /></p>
         <p className="mt-4 text-ivory-dim">{bell.note[locale]}</p>
       </header>
       {!storage && <p role="status">{bell.storage[locale]}</p>}
@@ -215,7 +219,7 @@ export function MarketBell({ locale, pack, offline, back, nextTitle }: Props) {
         <section className="card space-y-5 p-6">
           <h2 ref={title} tabIndex={-1} className="text-3xl text-gold">{bell.end[locale]}</h2>
           <p>{bell.reveal[locale]}</p>
-          {nextTitle && <NextCase locale={locale} title={nextTitle} />}
+          {nextCase && <NextCase locale={locale} {...nextCase} />}
           {!room && <button className="btn-ghost" onClick={() => advance(0)}>{bell.again[locale]}</button>}
         </section>
       )}

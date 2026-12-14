@@ -1,3 +1,5 @@
+import { RouteBadge } from '@/components/RouteBadge';
+import { routeStatus } from '@/content/route-status';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -62,6 +64,7 @@ export default async function DossierPage({ params }: Props) {
           <p className="-rotate-6 rounded border-2 border-[#9b2c2c] px-3 py-1 text-sm font-bold uppercase tracking-widest text-[#9b2c2c] rtl:tracking-normal">{d.confidential}</p>
         </header>
 
+        <p className="mt-4"><RouteBadge status={routeStatus(a)} locale={locale} explain paper /></p>
         <section className="mt-6" aria-labelledby="brief">
           <h2 id="brief" className="text-xs font-bold uppercase tracking-[0.2em] rtl:tracking-normal">
             {d.brief}

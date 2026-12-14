@@ -1,3 +1,5 @@
+import { RouteBadge } from '@/components/RouteBadge';
+import { routeStatus } from '@/content/route-status';
 import { BellTeaser } from '@/components/marktbel/Teaser';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -105,6 +107,7 @@ export default async function CityPage({ params }: Props) {
                     <h3 className="cy-story__title" id={`t-${a.slug}`}>
                       <Link href={href}>{a.title[locale]}</Link>
                     </h3>
+                    <p className="mt-3"><RouteBadge status={routeStatus(a)} locale={locale} /></p>
                     <p className="cy-story__hook">{a.tagline[locale]}</p>
                     <p className="ct-facts cy__facts">
                       {[p.startLine[locale], fmt(t.units.minutes, { min: a.durationMinutes.min, max: a.durationMinutes.max }), walkingDistance(a.distanceKm, t.units), fmt(t.units.age, { n: a.minAge })].map((f, i) => (

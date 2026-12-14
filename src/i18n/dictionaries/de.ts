@@ -53,7 +53,7 @@ const de: Dictionary = {
     phoneGameAlt:
       'Spielbildschirm: das Telefonfenster im Spiel mit den Reitern Nachrichten, Dateien und Browser und einer ersten Nachricht von einer unbekannten Nummer.',
     demoNote:
-      'Die Demo oben ist {title}; auch die anderen Geschichten haben eine Demo. Die Kontrollpunkte sind simuliert, du kannst sie also überall spielen, auch zu Hause.',
+      'Du kannst {title} überall spielen, auch zu Hause. Die Kontrollpunkte sind simuliert.',
     practicalTitle: 'Praktisches',
     bringLabel: 'Mitbringen',
     bring: 'Ein aufgeladenes Telefon, Schuhe zum Laufen, einen Stift, wenn du die Ermittlungsakte druckst, und jemanden zum Diskutieren.',
@@ -69,7 +69,7 @@ const de: Dictionary = {
     languagesGroup: '{titles}: {languages}.',
     statusLabel: 'Wo wir stehen',
     status:
-      'CityQuest ist ein Prototyp, und kaufen ist noch nicht möglich. Die Demo nutzt simulierte Kontrollpunkte, und keine Route wurde bisher zu Fuß geprüft. Nutze sie also nicht als Wegbeschreibung.',
+      'CityQuest ist ein Prototyp. Käufe sind noch nicht möglich. Prüfe bei jedem Fall, ob die Strecke vor Ort getestet wurde. Nutze eine digitale Demo nicht als Wegbeschreibung.',
     faqTitle: 'Fragen',
     faq: [
       { q: 'Was brauche ich zum Spielen?', a: 'Ein Smartphone mit Browser. Eine App ist nicht nötig. Die Demo kannst du überall spielen.' },

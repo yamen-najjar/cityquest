@@ -49,6 +49,7 @@ async function stop(page: Page, index: number) {
     sessionStorage.setItem('cityquest:playing', p.adventure);
   }, save);
   await page.reload();
+  await expect(page.locator('section[aria-labelledby="cp-title"] [data-route-status="digital"]')).toHaveText('Digitale demo');
   await expect(page.getByText('Gesimuleerd controlepunt', { exact: true })).toBeVisible();
   await expect(page.getByText(/Blijf buiten op openbaar terrein/)).toBeVisible();
 }
@@ -65,6 +66,8 @@ test('Arnhem: all eight demo pins are reachable with simulated GPS, never needed
   test.setTimeout(150_000);
   await context.grantPermissions(['geolocation']);
   await page.goto(play);
+  // Let the start screen finish restoring storage before setting the first simulated stop.
+  await expect(page.getByRole('button', { name: 'Start het avontuur' })).toBeVisible();
   for (const [i, chapter] of story.chapters.entries()) {
     await test.step(chapter.checkpoint.id, async () => {
       const { lat, lng } = chapter.checkpoint.coordinates!;

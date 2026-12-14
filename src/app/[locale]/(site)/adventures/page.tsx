@@ -1,3 +1,5 @@
+import { RouteBadge } from '@/components/RouteBadge';
+import { routeStatus } from '@/content/route-status';
 import { bell, duo } from '@/content/marktbel';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -137,7 +139,7 @@ export default async function CatalogPage({ params, searchParams }: Props) {
                       </figure>
                       <div className="av-body tp-wrap">
                         <div className="av-info">
-                          <p className="av-dateline"><PlaceMark />{bell.tag[locale]}</p>
+                          <p className="av-dateline"><PlaceMark />{bell.tag[locale]}<RouteBadge status={routeStatus(a)} locale={locale} /></p>
                           <h3 id="t-marktbel" className="av-title"><Link href={href}>{a.title[locale]}</Link></h3>
                           <p className="av-hook">{a.tagline[locale]}</p>
                           <p className="av-more"><Link className="tp-btn" href={href}>{bell.start[locale]}<Arrow /></Link></p>
@@ -180,6 +182,7 @@ export default async function CatalogPage({ params, searchParams }: Props) {
                           <span>{city?.name[locale]}</span>
                           <span className="av-dateline__sep" aria-hidden="true">·</span>
                           <span>{p.startLine[locale]}</span>
+                          <RouteBadge status={routeStatus(a)} locale={locale} />
                         </p>
                         <h3 id={`t-${a.slug}`} className="av-title">
                           <Link href={href}>{a.title[locale]}</Link>

@@ -1,3 +1,5 @@
+import { RouteBadge } from '@/components/RouteBadge';
+import { routeStatus, routeNotes } from '@/content/route-status';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { Fragment } from 'react';
@@ -73,6 +75,8 @@ export default async function AdventurePage({ params }: Props) {
   const t = getDictionary(locale);
   const city = getCity(a.city);
   const p = getPresentation(a.slug);
+  const status = routeStatus(a);
+  const tested = status === 'tested';
   const credit = t.site.photoCredit;
   const heroPhoto = getPhoto(p.photo);
 
@@ -109,10 +113,10 @@ export default async function AdventurePage({ params }: Props) {
   const setting = p.settingPhotos.slice(0, 3);
 
   const factRows: [string, string, string?][] = [
-    [t.adventure.factStart, p.start[locale], t.adventure.factStartNote],
+    [t.adventure.factStart, p.start[locale], tested ? undefined : t.adventure.factStartNote],
     [t.card.duration, duration, t.units.estimate],
     [t.card.distance, distance, a.distanceKm === null ? undefined : t.units.estimate],
-    [t.adventure.checkpoints, String(a.chapters.length), t.adventure.factSimulated],
+    [t.adventure.checkpoints, String(a.chapters.length), tested ? undefined : t.adventure.factSimulated],
     [t.card.team, `${team}, ${t.adventure.factOneDevice}`],
     [t.card.age, fmt(t.units.age, { n: a.minAge })],
     [t.card.difficulty, t.difficulty[a.difficulty]],
@@ -148,17 +152,15 @@ export default async function AdventurePage({ params }: Props) {
               </Fragment>
             ))}
           </p>
+          <p className="ad-case-hero__note" role="note">
+            <RouteBadge status={status} locale={locale} explain />
+          </p>
           <div className="ad-case-hero__actions">
             <PlayButton href={playHref} slug={a.slug} labels={playLabels} className="tp-btn" suffix={<Arrow />} />
             <a className="tp-textlink" href="#dossier">
               {t.adventure.dossierTitle}
             </a>
           </div>
-          {a.isDemo && (
-            <p className="ad-case-hero__note" role="note">
-              {t.adventure.demoNote}
-            </p>
-          )}
           <PhotoCaption id={p.photo} locale={locale} template={credit} as="p" />
         </div>
       </section>
@@ -210,7 +212,7 @@ export default async function AdventurePage({ params }: Props) {
             {t.adventure.routeTitle}
           </h2>
           <p>
-            {fmt(a.distanceKm === null ? t.adventure.routeUnmeasured : t.adventure.routeIntro, { distance, n: a.chapters.length })} {p.realPlaces ? t.adventure.routePlacesReal : t.adventure.routePlacesInvented}
+            {tested ? routeNotes[status][locale] : fmt(a.distanceKm === null ? t.adventure.routeUnmeasured : t.adventure.routeIntro, { distance, n: a.chapters.length })} {p.realPlaces ? t.adventure.routePlacesReal : t.adventure.routePlacesInvented}
           </p>
         </div>
 
@@ -241,7 +243,7 @@ export default async function AdventurePage({ params }: Props) {
               <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
                 <circle cx="11" cy="11" r="9" fill="#f29f3a" />
               </svg>
-              {t.adventure.legendCheckpoint}
+              {tested ? t.game.checkpoint : t.adventure.legendCheckpoint}
             </li>
           </ul>
         </div>
@@ -282,6 +284,7 @@ export default async function AdventurePage({ params }: Props) {
             <p className="ad-price__per">{fmt(t.adventure.pricePer, { max: a.teamSize.max })}</p>
             <p className="ad-price__note">{fmt(t.adventure.priceNote, { max: a.teamSize.max, vat: formatPrice(vatShare(a.priceCents), locale) }).replace(/(\d) %/, '$1\u00a0%')}</p>
             <p className="ad-price__note">{t.adventure.purchaseLater}</p>
+            <RouteBadge status={status} locale={locale} explain />
             <PlayButton href={playHref} slug={a.slug} labels={playLabels} className="tp-btn" suffix={<Arrow />} />
             <p className="ad-price__note">{t.adventure.demoFree}</p>
           </div>

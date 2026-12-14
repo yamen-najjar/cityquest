@@ -1,3 +1,5 @@
+import { RouteBadge } from '@/components/RouteBadge';
+import { routeStatus } from '@/content/route-status';
 import { bell } from '@/content/marktbel';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -103,14 +105,14 @@ export default async function CitiesPage({ params, searchParams }: Props) {
                     {advs.map((a) => 'onlineDuo' in a ? (
                       <li key={a.slug}>
                         <Link href={`/${locale}/play/${a.slug}`}>
-                          <span className="ct-lines__t">{a.title[locale]}</span>
+                          <span><span className="ct-lines__t">{a.title[locale]}</span><span className="mt-2 block"><RouteBadge status={routeStatus(a)} locale={locale} /></span></span>
                           <span className="ct-lines__m">{bell.tag[locale]} · {bell.team[locale]}</span>
                         </Link>
                       </li>
                     ) : (
                       <li key={a.slug}>
                         <Link href={`/${locale}/adventures/${a.slug}`}>
-                          <span className="ct-lines__t">{a.title[locale]}</span>
+                          <span><span className="ct-lines__t">{a.title[locale]}</span><span className="mt-2 block"><RouteBadge status={routeStatus(a)} locale={locale} /></span></span>
                           <span className="ct-lines__m">
                             {[t.themes[a.theme], fmt(t.units.minutes, { min: a.durationMinutes.min, max: a.durationMinutes.max }), walkingDistance(a.distanceKm, t.units), fmt(t.units.age, { n: a.minAge })].map((m, i) => (
                               <span key={i}>
