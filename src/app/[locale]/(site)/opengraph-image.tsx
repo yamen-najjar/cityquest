@@ -1,7 +1,8 @@
 import { ImageResponse } from 'next/og';
 
 // Generated once at build time as a PNG, the format link previews accept.
-export const alt = 'CityQuest – Every City Has a Secret. Discover It.';
+// The preview is language-neutral. Localized headings and descriptions come from the page metadata.
+export const alt = 'CityQuest';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -35,8 +36,11 @@ export default function OpengraphImage() {
         <div style={{ display: 'flex', fontSize: 104, fontWeight: 700, letterSpacing: -2 }}>
           City<span style={{ color: '#DDB66A' }}>Quest</span>
         </div>
-        <div style={{ display: 'flex', marginTop: 16, fontSize: 44, color: '#DDB66A' }}>Every City Has a Secret. Discover It.</div>
-        <div style={{ display: 'flex', marginTop: 28, fontSize: 30, color: '#C9C3B8' }}>Outdoor mysteries · Heidelberg</div>
+        <svg width="780" height="155" viewBox="0 0 780 155">
+          <path d="M25 92 H151 L225 18 H336 L445 127 H562 L640 49 H742" fill="none" stroke="#DDB66A" strokeWidth="5" strokeDasharray="12 10" />
+          {[ [25, 92], [225, 18], [445, 127], [640, 49], [742, 49] ].map(([x, y]) =>
+            <circle key={x} cx={x} cy={y} r={13} fill="#101A2D" stroke="#F8F4EC" strokeWidth="6" />)}
+        </svg>
       </div>
     ),
     size,

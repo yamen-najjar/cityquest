@@ -31,7 +31,7 @@ function confirmEmail(locale: Locale, confirmUrl: string): { subject: string; ht
   const m = MAIL[locale];
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
   const url = esc(confirmUrl);
-  const html = `<div dir="${dir}" style="font-family:system-ui,sans-serif;max-width:480px;margin:0 auto;color:#0B1324">
+  const html = `<div lang="${locale}" dir="${dir}" style="font-family:system-ui,sans-serif;max-width:480px;margin:0 auto;color:#0B1324">
   <h1 style="font-size:20px">CityQuest</h1>
   <p>${esc(m.lead)}</p>
   <p><a href="${url}" style="display:inline-block;background:#DDB66A;color:#0B1324;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:600">${esc(m.cta)}</a></p>

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { isLocale, defaultLocale } from '@/i18n/config';
+import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/server';
 
 /**
@@ -18,10 +19,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ locale: 
   const safeNext =
     target.origin === url.origin && /^\/(de|en|nl|ar)(\/|$)/.test(target.pathname) ? target.pathname + target.search : `/${locale}/account`;
 
-  if (code) {
-    const supabase = await createClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(new URL(safeNext, url.origin));
+  if (code && isSupabaseConfigured()) {
+    try {
+      const supabase = await createClient();
+      const { error } = await supabase.auth.exchangeCodeForSession(code);
+      if (!error) return NextResponse.redirect(new URL(safeNext, url.origin));
+    } catch { /* Show the localized callback error below if the service is unreachable. */ }
   }
 
   return NextResponse.redirect(new URL(`/${locale}/account?error=callback`, url.origin));

@@ -575,6 +575,7 @@ const en = {
     sentText: 'We sent a sign-in link to {email}. Open it on this device to finish signing in.',
     resend: 'Use a different email',
     invalidEmail: 'Please enter a valid email address.',
+    unavailable: 'Sign-in is not available here yet. You can play without an account.',
     sendError: 'The link could not be sent. Please try again.',
     signedInAs: 'Signed in as',
     signOut: 'Sign out',
@@ -594,6 +595,7 @@ const en = {
     deleteError: 'Your account could not be deleted. Please try again.',
   },
   newsletter: {
+    title: 'Newsletter',
     confirmedTitle: 'Subscription confirmed',
     confirmedText: 'Thank you. You will hear from us about the launch.',
     alreadyText: 'Your subscription was already confirmed.',
@@ -656,7 +658,7 @@ const en = {
     status: 'Prototype — not yet a commercial offer.',
   },
   notFound: { title: 'This trail goes cold', text: 'The page you were looking for does not exist.', back: 'Back to the start' },
-  offlinePage: { title: 'You are offline', text: 'This page is not on your device yet. Pages you opened before still work. An adventure you opened once with internet can be played without reception.', back: 'Back to the start' },
+  offlinePage: { title: 'You are offline', text: 'This page is not saved on your device. Open a downloaded adventure or reconnect and try again.', back: 'Back to the start' },
 };
 
 export default en;

@@ -1,7 +1,6 @@
 {
   "name": "CityQuest",
   "short_name": "CityQuest",
-  "description": "Location-based mystery adventures.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

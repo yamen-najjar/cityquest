@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: { default: `CityQuest – ${t.meta.slogan}`, template: '%s · CityQuest' },
     description: t.meta.description,
     alternates: alternates(locale, ''),
-    manifest: '/manifest.webmanifest',
+    manifest: `/${locale}/manifest.webmanifest`,
     icons: { icon: '/icon.svg', apple: '/apple-touch-icon.png' },
     openGraph: {
       type: 'website',

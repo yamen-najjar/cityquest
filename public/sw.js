@@ -230,7 +230,9 @@ async function navigate(event, request) {
 async function offlineFallback(pages, url) {
   const saved = await pages.match('/__locale');
   const last = saved ? await saved.text() : null;
-  const locale = localeOf(url.pathname) || (LOCALES.includes(last) ? last : 'en');
+  const locale = localeOf(url.pathname) || (LOCALES.includes(last) ? last : 'de');
+  // Last resort when even the translated offline page could not be cached.
+  const text = { nl: 'Je bent offline', de: 'Du bist offline', en: 'You are offline', ar: 'أنت غير متصل بالإنترنت' }[locale];
   // A bare "/" is the app's start address: send it to the language the visitor used last.
   if (url.pathname === '/' && last) {
     const home = await pages.match(`/${last}`);
@@ -238,7 +240,7 @@ async function offlineFallback(pages, url) {
   }
   return (
     (await pages.match(offlineUrl(locale))) ||
-    new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Offline</title><p style="font:18px system-ui;padding:2rem">You are offline.</p>', {
+    new Response(`<!doctype html><html lang="${locale}" dir="${locale === 'ar' ? 'rtl' : 'ltr'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${text} · CityQuest</title><main style="font:18px system-ui;padding:2rem"><h1>${text}</h1></main></html>`, {
       status: 503,
       headers: { 'Content-Type': 'text/html; charset=utf-8' },
     })

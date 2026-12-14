@@ -581,6 +581,7 @@ const de: Dictionary = {
     sentText: 'Wir haben einen Anmeldelink an {email} gesendet. Öffne ihn auf diesem Gerät, um die Anmeldung abzuschließen.',
     resend: 'Andere E-Mail-Adresse verwenden',
     invalidEmail: 'Bitte gib eine gültige E-Mail-Adresse ein.',
+    unavailable: 'Anmelden ist hier noch nicht verfügbar. Du kannst ohne Konto spielen.',
     sendError: 'Der Link konnte nicht gesendet werden. Bitte versuche es erneut.',
     signedInAs: 'Angemeldet als',
     signOut: 'Abmelden',
@@ -600,6 +601,7 @@ const de: Dictionary = {
     deleteError: 'Dein Konto konnte nicht gelöscht werden. Bitte versuche es erneut.',
   },
   newsletter: {
+    title: 'Newsletter',
     confirmedTitle: 'Anmeldung bestätigt',
     confirmedText: 'Danke! Du hörst von uns, sobald es losgeht.',
     alreadyText: 'Deine Anmeldung war bereits bestätigt.',
@@ -663,7 +665,7 @@ const de: Dictionary = {
     text: 'Die gesuchte Seite gibt es nicht.',
     back: 'Zurück zum Start',
   },
-  offlinePage: { title: 'Du bist offline', text: 'Diese Seite ist noch nicht auf deinem Gerät. Seiten, die du schon geöffnet hast, funktionieren weiterhin. Ein Abenteuer, das du einmal mit Internet geöffnet hast, kannst du ohne Empfang spielen.', back: 'Zurück zum Anfang' },
+  offlinePage: { title: 'Du bist offline', text: 'Diese Seite ist nicht auf deinem Gerät gespeichert. Öffne ein heruntergeladenes Abenteuer oder versuche es mit Internet erneut.', back: 'Zurück zum Anfang' },
 };
 
 export default de;

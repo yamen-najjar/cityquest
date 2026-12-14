@@ -579,6 +579,7 @@ const nl: Dictionary = {
     sentText: 'We hebben een inloglink naar {email} gestuurd. Open hem op dit apparaat om het inloggen af te ronden.',
     resend: 'Ander e-mailadres gebruiken',
     invalidEmail: 'Vul een geldig e-mailadres in.',
+    unavailable: 'Inloggen is hier nog niet beschikbaar. Je kunt zonder account spelen.',
     sendError: 'De link kon niet worden verstuurd. Probeer het opnieuw.',
     signedInAs: 'Ingelogd als',
     signOut: 'Uitloggen',
@@ -598,6 +599,7 @@ const nl: Dictionary = {
     deleteError: 'Je account kon niet worden verwijderd. Probeer het opnieuw.',
   },
   newsletter: {
+    title: 'Nieuwsbrief',
     confirmedTitle: 'Aanmelding bevestigd',
     confirmedText: 'Bedankt! Je hoort van ons zodra we live gaan.',
     alreadyText: 'Je aanmelding was al bevestigd.',
@@ -657,7 +659,7 @@ const nl: Dictionary = {
     status: 'Prototype – nog geen commercieel aanbod.',
   },
   notFound: { title: 'Hier loopt het spoor dood', text: 'De pagina die je zoekt bestaat niet.', back: 'Terug naar het begin' },
-  offlinePage: { title: 'Je bent offline', text: 'Deze pagina staat nog niet op je toestel. Pagina’s die je eerder opende, werken nog. Een avontuur dat je één keer met internet hebt geopend, kun je zonder bereik spelen.', back: 'Terug naar het begin' },
+  offlinePage: { title: 'Je bent offline', text: 'Deze pagina is niet op dit apparaat opgeslagen. Open een eerder gedownload avontuur of probeer het opnieuw zodra je verbinding hebt.', back: 'Terug naar het begin' },
 };
 
 export default nl;
