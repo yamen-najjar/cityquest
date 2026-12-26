@@ -12,6 +12,9 @@ export default defineConfig({
     baseURL: 'http://localhost:3100',
     channel: 'chrome',
     trace: 'retain-on-failure',
+    // CI has no graphics card, and since version 159 Chrome on Linux gives no WebGL there without this flag:
+    // the real map and the 3D viewer would not open. Elsewhere the tests use the machine's own graphics card.
+    launchOptions: process.env.CI ? { args: ['--use-angle=swiftshader'] } : {},
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], channel: 'chrome' } },
