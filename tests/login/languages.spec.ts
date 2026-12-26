@@ -105,7 +105,12 @@ for (const locale of languages) {
     const address = 'cq-language-' + crypto.randomUUID() + '@example.invalid';
     const id = await signIn(page, request, locale, address);
     // An existing user changes languages. The email must follow this login, not signup metadata.
-    if (locale === 'nl') await signIn(page, request, 'ar', address, id);
+    if (locale === 'nl') {
+      // Supabase sends one email per address per second (max_frequency in config.toml). A fast machine
+      // finishes the first round within that second, and the second request is then refused.
+      await page.waitForTimeout(1_100);
+      await signIn(page, request, 'ar', address, id);
+    }
   });
 }
 
