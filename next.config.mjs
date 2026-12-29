@@ -12,6 +12,14 @@ const securityHeaders = [
   { key: 'Content-Security-Policy', value: "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" },
 ];
 
+if (process.env.NEXT_PUBLIC_CQ_STAGE) {
+  securityHeaders.push(
+    { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
+    { key: 'X-CityQuest-Release', value: process.env.CQ_STAGE_REVISION },
+    { key: 'X-CityQuest-Mode', value: process.env.NEXT_PUBLIC_CQ_STAGE },
+  );
+}
+
 const nextConfig = {
   // This project is the workspace root. Pin it so Next does not pick an outer lockfile (there is one in
   // the parent htdocs folder), which would otherwise skew output file tracing for deployment.
@@ -22,7 +30,11 @@ const nextConfig = {
   poweredByHeader: false,
   eslint: { ignoreDuringBuilds: true },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      // The service worker script must always be re-checked, or a fix to it would not reach phones for days.
+      { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache, max-age=0, must-revalidate' }] },
+    ];
   },
 };
 

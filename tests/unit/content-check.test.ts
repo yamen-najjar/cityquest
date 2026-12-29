@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { allAdventures, getAdventure } from '@/content/adventures';
 import { answerKeys } from '@/content/answers.server';
+import { checkRoutes } from '@/lib/admin/route-check';
 import { checkAdventure, MIN_BOARD, MIN_MESSAGES } from '@/lib/admin/content-check';
 
 describe('admin content check', () => {
@@ -30,9 +31,21 @@ describe('admin content check', () => {
         expect.stringMatching(/^error person “hedda”: A note depends on a story choice that does not exist/),
         expect.stringMatching(/^error board “q”: Opens after a chapter that does not exist/),
         expect.stringMatching(/^error board “q”: No accepted answer/),
-        expect.stringMatching(/^warning chapters\[2\]\.title: Empty text in NL/),
+        expect.stringMatching(/^error chapters\[2\]\.title: Empty text in NL/),
       ]),
     );
+  });
+
+  it('shows cross-story QR conflicts and missing languages even when an English field is absent', () => {
+    const other = getAdventure('neckar-ring')!;
+    const a = structuredClone(getAdventure('het-duivelshuis')!);
+    a.chapters[0]!.checkpoint.code = other.chapters[0]!.checkpoint.code;
+    Reflect.deleteProperty(a.dossier!, 'en');
+    const issues = checkAdventure(a, answerKeys[a.slug], checkRoutes([other, a])).issues;
+    expect(issues).toEqual(expect.arrayContaining([
+      expect.objectContaining({ level: 'error', message: expect.stringContaining('Duplicate QR; first used at neckar-ring') }),
+      expect.objectContaining({ level: 'error', where: 'dossier', message: 'Missing text in EN.' }),
+    ]));
   });
 
   it('gives the numbers the overview shows', () => {

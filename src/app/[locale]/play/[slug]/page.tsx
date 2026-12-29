@@ -1,3 +1,4 @@
+import { routeStatus } from '@/content/route-status';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { GameClient } from '@/components/game/GameClient';
@@ -29,6 +30,7 @@ export default async function PlayPage({ params }: Props) {
   return (
     <GameClient
       adventure={a}
+      route={routeStatus(a)}
       locale={locale}
       cityName={getCity(a.city)?.name[locale] ?? a.city}
       t={t.game}

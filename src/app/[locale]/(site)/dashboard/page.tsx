@@ -1,3 +1,4 @@
+import { routeStatus } from '@/content/route-status';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Dashboard } from '@/components/Dashboard';
@@ -44,6 +45,7 @@ export default async function DashboardPage({ params }: Props) {
         const city = getCity(a.city)?.name[locale] ?? '';
         return {
           slug: a.slug,
+          route: routeStatus(a),
           title: a.title[locale],
           city,
           chapters: a.chapters.length,

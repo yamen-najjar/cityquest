@@ -7,6 +7,18 @@
   .hm-hero-sub { margin-block-start: 18px; max-width: 46ch; font-size: var(--fs-lead); line-height: 1.4; color: var(--text); }
   .hm-hero-actions { display: flex; flex-wrap: wrap; align-items: center; column-gap: 24px; row-gap: 8px; margin-block-start: 30px; }
 
+  .hm-resume {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 20px; align-items: center;
+    width: fit-content; max-width: 100%; margin-block-start: 24px; padding: 12px 18px;
+    background: var(--ground); border: 1px solid var(--rule-strong); border-inline-start: 4px solid var(--amber);
+    border-radius: 4px; color: var(--text); text-decoration: none; overflow-wrap: anywhere;
+  }
+  .hm-resume strong { color: var(--amber); }
+  .hm-resume span { font-size: var(--fs-small); }
+  .hm-resume svg { grid-column: 2; grid-row: 1 / 3; }
+  .hm-resume:hover, .hm-resume:focus-visible { border-color: var(--amber); }
+  .hm-resume + .hm-hero-actions { margin-block-start: 16px; }
+
   /* Hero E: the first message */
   .hm-he { position: relative; isolation: isolate; min-height: calc(100svh - 65px); max-height: 960px; display: flex; align-items: center; padding-block: 56px 72px; }
   .hm-he__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 46% 24%; z-index: -2; filter: saturate(0.62) brightness(0.62) contrast(1.1); }
@@ -32,7 +44,7 @@
   }
 
   /* Contents */
-  .hm-contents { padding-block: clamp(72px, 10vw, 140px) clamp(64px, 8vw, 120px); display: grid; gap: 40px; }
+  .hm-contents { padding-block: clamp(72px, 10vw, 140px) clamp(64px, 8vw, 120px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .hm-contents h2 { font-size: var(--fs-h2); line-height: 1.05; letter-spacing: -0.02em; }
   .hm-contents__lead { margin-block-start: 20px; font-size: var(--fs-lead); line-height: 1.42; max-width: 34ch; color: var(--text); }
   .hm-index { list-style: none; margin: 0; padding: 0; border-block-start: 1px solid var(--rule-strong); }
@@ -81,7 +93,7 @@
   .hm-story--full figcaption { padding-inline: var(--gutter); }
   .hm-story--full .hm-story__frame { overflow: hidden; position: relative; }
   .hm-story--full .hm-story__frame::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, rgba(18,25,34,0.6) 0%, rgba(18,25,34,0.2) 30%, rgba(18,25,34,0) 50%), linear-gradient(to top, rgba(18,25,34,0.45), rgba(18,25,34,0) 40%); pointer-events: none; }
-  .hm-story--full .hm-story__body { margin-block-start: 36px; display: grid; gap: 0 72px; }
+  .hm-story--full .hm-story__body { margin-block-start: 36px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 72px; }
   @media (min-width: 900px) {
     .hm-story--full .hm-story__photo img { height: clamp(420px, 60vh, 620px); object-position: 50% 38%; }
     .hm-story--full .hm-story__body { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: "head intro" "route meta"; margin-block-start: 48px; align-items: end; }
@@ -175,7 +187,7 @@
   @media (min-width: 900px) { .hm-news { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: clamp(48px, 7vw, 120px); } }
 
   /* Titles are long compounds in Dutch and German */
-  .hm-story__title, .hm-hero-title, .hm-index__title { hyphens: auto; overflow-wrap: break-word; }
+  .hm-story__title, .hm-hero-title, .hm-index__title { hyphens: auto; overflow-wrap: anywhere; }
 
   /* Right to left: the overlays and the reading direction mirror, the type loses its tight tracking */
   [dir='rtl'] .hm-he::before { background: linear-gradient(to left, rgba(18,25,34,0.9) 0%, rgba(18,25,34,0.62) 42%, rgba(18,25,34,0.1) 66%, rgba(18,25,34,0.45) 100%); }
@@ -184,3 +196,15 @@
   @media (max-width: 760px) {
     [dir='rtl'] .hm-he::before { background: linear-gradient(to top, rgba(18,25,34,1) 0%, rgba(18,25,34,0.55) 45%, rgba(18,25,34,0.2) 100%); }
   }
+
+/* The short case has a named action, including longer German and Arabic labels. */
+.hm-hero-actions .tp-btn { max-width: 100%; padding-block: 12px; line-height: 1.35; }
+.hm-hero-actions .tp-btn span, .hm-he__who { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .hm-he { padding-block-start: clamp(104px, 30vw, 175px); }
+  .hm-hero-actions { margin-block-start: 20px; }
+  .hm-he__inner { gap: 24px; }
+}
+.hm-bell-plan { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-block-start: 20px; }
+.hm-bell-plan span { display: grid; justify-items: center; padding: 8px 0; border: 1px solid var(--rule-strong); border-radius: 6px; font-size: 1.65rem; font-weight: 650; }
+.hm-bell-plan small { font-size: .75rem; color: var(--amber); font-variant-numeric: tabular-nums; }

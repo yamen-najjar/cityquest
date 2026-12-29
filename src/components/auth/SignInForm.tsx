@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import type { Locale } from '@/i18n/config';
 import type { Dictionary } from '@/i18n/dictionary';
 import { fmt } from '@/i18n/fmt';
+import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/client';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -21,18 +22,25 @@ export function SignInForm({ locale, t }: { locale: Locale; t: Dictionary['accou
       setStatus('error');
       return;
     }
-    setStatus('sending');
-    setError('');
-    const supabase = createClient();
-    const next = `/${locale}/account`;
-    const emailRedirectTo = `${window.location.origin}/${locale}/auth/callback?next=${encodeURIComponent(next)}`;
-    const { error: sendError } = await supabase.auth.signInWithOtp({ email: value, options: { emailRedirectTo } });
-    if (sendError) {
-      setError(t.sendError);
+    if (!isSupabaseConfigured()) {
+      setError(t.unavailable);
       setStatus('error');
       return;
     }
-    setStatus('sent');
+    setStatus('sending');
+    setError('');
+    try {
+      const supabase = createClient();
+      // The callback already defaults to this locale’s account. The email also uses its path.
+      const emailRedirectTo = `${window.location.origin}/${locale}/auth/callback`;
+      const result = await supabase.auth.signInWithOtp({ email: value, options: { emailRedirectTo } });
+      if (!result.error) {
+        setStatus('sent');
+        return;
+      }
+    } catch { /* a connection failure uses the same translated retry message */ }
+    setError(t.sendError);
+    setStatus('error');
   }
 
   if (status === 'sent') {
@@ -75,7 +83,7 @@ export function SignInForm({ locale, t }: { locale: Locale; t: Dictionary['accou
         placeholder={t.emailPlaceholder}
         aria-invalid={status === 'error' || undefined}
         aria-describedby={error ? 'signin-error' : undefined}
-        className="mt-2 w-full rounded-xl border border-white/10 bg-navy-800 px-4 py-3 text-ivory outline-none focus:border-gold"
+        className="mt-2 w-full rounded-xl border border-ivory-mute/65 bg-navy-800 px-4 py-3 text-ivory focus:border-gold"
         dir="ltr"
       />
       {error && (

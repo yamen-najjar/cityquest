@@ -15,7 +15,7 @@ function preferred(req: NextRequest): Locale {
   return defaultLocale;
 }
 
-/** Every page lives under /de, /en or /ar; a path without one is sent to the visitor's language. */
+/** Every page lives under /de, /en, /nl or /ar; a path without one is sent to the visitor's language. */
 export async function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
 

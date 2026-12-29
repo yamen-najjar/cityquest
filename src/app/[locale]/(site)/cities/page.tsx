@@ -1,14 +1,18 @@
+import { RouteBadge } from '@/components/RouteBadge';
+import { routeStatus } from '@/content/route-status';
+import { bell } from '@/content/marktbel';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CitySchematic } from '@/components/CitySchematic';
 import { Arrow } from '@/components/Marks';
 import { PhotoCaption, PhotoImage } from '@/components/Photo';
-import { adventuresIn } from '@/content/adventures';
+import { listingsIn } from '@/lib/listings';
 import { cities } from '@/content/cities';
 import { getCityPresentation } from '@/content/presentation';
 import { isLocale } from '@/i18n/config';
 import { fmt, getDictionary } from '@/i18n/dictionary';
+import { walkingDistance } from '@/i18n/fmt';
 import { normalizeAnswer } from '@/lib/engine/normalize';
 import { formatNumber } from '@/lib/format';
 import { alternates } from '@/lib/site';
@@ -68,7 +72,7 @@ export default async function CitiesPage({ params, searchParams }: Props) {
         <div>
           {list.length === 0 && <p className="ct-none">{t.cities.noResults}</p>}
           {list.map((c, index) => {
-            const advs = adventuresIn(c.slug);
+            const advs = listingsIn(c.slug);
             const pres = getCityPresentation(c.slug);
             const href = `/${locale}/cities/${c.slug}`;
             const status = [
@@ -98,12 +102,19 @@ export default async function CitiesPage({ params, searchParams }: Props) {
                   <p className="ct-city__status">{status}</p>
                   <p className="ct-city__intro">{c.intro[locale]}</p>
                   <ul className="ct-lines">
-                    {advs.map((a) => (
+                    {advs.map((a) => 'onlineDuo' in a ? (
+                      <li key={a.slug}>
+                        <Link href={`/${locale}/play/${a.slug}`}>
+                          <span><span className="ct-lines__t">{a.title[locale]}</span><span className="mt-2 block"><RouteBadge status={routeStatus(a)} locale={locale} /></span></span>
+                          <span className="ct-lines__m">{bell.tag[locale]} · {bell.team[locale]}</span>
+                        </Link>
+                      </li>
+                    ) : (
                       <li key={a.slug}>
                         <Link href={`/${locale}/adventures/${a.slug}`}>
-                          <span className="ct-lines__t">{a.title[locale]}</span>
+                          <span><span className="ct-lines__t">{a.title[locale]}</span><span className="mt-2 block"><RouteBadge status={routeStatus(a)} locale={locale} /></span></span>
                           <span className="ct-lines__m">
-                            {[t.themes[a.theme], fmt(t.units.minutes, { min: a.durationMinutes.min, max: a.durationMinutes.max }), fmt(t.units.km, { n: a.distanceKm }), fmt(t.units.age, { n: a.minAge })].map((m, i) => (
+                            {[t.themes[a.theme], fmt(t.units.minutes, { min: a.durationMinutes.min, max: a.durationMinutes.max }), walkingDistance(a.distanceKm, t.units), fmt(t.units.age, { n: a.minAge })].map((m, i) => (
                               <span key={i}>
                                 {i > 0 && <span className="tp-sep" aria-hidden="true"> · </span>}
                                 {m}

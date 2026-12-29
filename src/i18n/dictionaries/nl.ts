@@ -24,13 +24,11 @@ const nl: Dictionary = {
     banner: 'Prototype: het demo-avontuur gebruikt gesimuleerde controlepunten en is gratis te spelen. Aankopen zijn nog niet beschikbaar.',
   },
   home: {
-    heroTitle: 'Een detectiveverhaal dat je speelt op de plek waar het gebeurt.',
-    heroSub: '{n} plekken in {cities}, {min} tot {max} minuten onderweg, één telefoon voor het hele team.',
+    heroTitle: 'Wie nam de marktbel mee?',
     citiesOr: '{a} of {b}',
-    heroWhen: 'het begin van de demo',
-    heroStories: 'of bekijk eerst de verhalen',
-    messageAria: 'Het eerste bericht van {name}',
-    storiesTitle: 'Kies een zaak',
+    resume: 'Speel verder',
+    heroStories: 'Bekijk de langere zaken',
+    storiesTitle: 'Langere zaken',
     storiesLead:
       'Elke zaak heeft {n} hoofdstukken. De telefoon stuurt je team van plek naar plek, en aan het eind wijs je met bewijs iemand aan.',
     readCase: 'Lees de zaak',
@@ -54,7 +52,7 @@ const nl: Dictionary = {
     phoneGameAlt:
       'Spelscherm: het telefoonvenster in het spel, met de tabbladen Berichten, Bestanden en Browser en een eerste bericht van een onbekend nummer.',
     demoNote:
-      'De demo hierboven is {title}; ook de andere verhalen hebben een demo. De controlepunten zijn gesimuleerd, dus je kunt ze overal spelen, ook thuis.',
+      'Je speelt {title} met gesimuleerde controlepunten. Dat kan overal, ook thuis.',
     practicalTitle: 'Praktisch',
     bringLabel: 'Meenemen',
     bring: 'Een opgeladen telefoon, schoenen om in te lopen, een pen als je het zaakdossier print, en iemand om mee te discussiëren.',
@@ -69,7 +67,7 @@ const nl: Dictionary = {
     languagesGroup: '{titles}: {languages}.',
     statusLabel: 'Waar we staan',
     status:
-      'CityQuest is een prototype en kopen kan nog niet. De demo gebruikt gesimuleerde controlepunten en geen enkele route is al te voet gecontroleerd, dus gebruik hem niet als routebeschrijving.',
+      'CityQuest is een prototype en kopen kan nog niet. Kijk per zaak of de route op locatie is gecontroleerd. Gebruik een digitale demo niet als routebeschrijving.',
     faqTitle: 'Vragen',
     faq: [
       { q: 'Wat heb ik nodig om te spelen?', a: 'Een smartphone met een browser. Een app is niet nodig. De demo kun je overal spelen.' },
@@ -143,7 +141,7 @@ const nl: Dictionary = {
   },
   themes: { mystery: 'Mysterie', treasure: 'Speurtocht', escape: 'Buiten-escape', detective: 'Detective' },
   difficulty: { easy: 'Makkelijk', medium: 'Gemiddeld', hard: 'Moeilijk' },
-  groups: { friends: 'Vrienden', family: 'Gezinnen', couples: 'Stellen', corporate: 'Bedrijven' },
+  groups: { solo: 'Alleen', duo: 'Online duo', friends: 'Vrienden', family: 'Gezinnen', couples: 'Stellen', corporate: 'Bedrijven' },
   card: {
     duration: 'Duur',
     distance: 'Wandelafstand',
@@ -158,6 +156,7 @@ const nl: Dictionary = {
   },
   units: {
     minutes: '{min}–{max} min',
+    unmeasured: 'Afstand nog niet gemeten',
     km: 'ca. {n} km',
     people: '{min}–{max} personen',
     age: '{n}+',
@@ -185,6 +184,7 @@ const nl: Dictionary = {
     firstMessage: 'het eerste bericht',
     openingScene: 'de eerste scène',
     routeTitle: 'De route',
+    routeUnmeasured: 'Dit verhaal heeft {n} gesimuleerde controlepunten. De wandelroute is nog niet getest.',
     routeIntro:
       'Een wandeling van {distance} met {n} controlepunten. Dit is een schema, geen kaart: de precieze route volgt zodra hij te voet is gecontroleerd.',
     routePlacesReal: 'Onderweg kom je langs plekken die je misschien al kent.',
@@ -232,12 +232,13 @@ const nl: Dictionary = {
     progress: 'Voortgang',
     checkpoint: 'Volgend controlepunt',
     simulated: 'Gesimuleerd controlepunt',
-    simulatedHelp: 'De markering is een benaderende demolocatie. Bevestig om het verhaal te vervolgen.',
+    simulatedHelp: 'Dit is een spel, geen routebeschrijving. Blijf buiten op openbaar terrein. Gebruik de testkaart van je begeleider of bevestig handmatig.',
     arrive: 'Ik ben bij het controlepunt',
     gpsHere: 'Ik ben er',
     gpsLocating: 'Je locatie wordt bepaald…',
     gpsArrived: 'Je bent er. Goed gedaan.',
     gpsContinue: 'Verder naar de puzzel',
+    gpsFarDemo: 'De demomarkering ligt op ongeveer {d}. Loop er niet naartoe om de GPS te laten slagen. Bevestig handmatig.',
     gpsFar: 'Je bent nog ongeveer {d} verwijderd — loop door naar het controlepunt.',
     gpsCheckAgain: 'Opnieuw controleren',
     gpsOff: 'Locatie staat uit of is geblokkeerd.',
@@ -246,6 +247,7 @@ const nl: Dictionary = {
     gpsNote: 'Gebruikt je locatie alleen op dit toestel — nooit opgeslagen of verstuurd.',
     gpsSimulatedNote: 'Dit controlepunt is gesimuleerd, dus GPS komt niet overeen — bevestig gewoon handmatig.',
     qrScan: 'QR-code scannen',
+    qrDemoPrompt: 'Scan de QR-code op de testkaart van je begeleider. Er hangen geen spelcodes op locatie.',
     qrPrompt: 'Richt je camera op de QR-code bij het controlepunt.',
     qrNoCamera: 'Geen camera beschikbaar op dit toestel.',
     qrDenied: 'Cameratoegang staat uit of is geblokkeerd.',
@@ -261,6 +263,24 @@ const nl: Dictionary = {
     emptyAnswer: 'Typ eerst een antwoord.',
     networkError: 'Je antwoord kon niet worden gecontroleerd. Controleer je verbinding en probeer het opnieuw.',
     tooFast: 'Te veel pogingen in korte tijd. Wacht even en probeer het dan opnieuw.',
+    seated: {
+      title: 'Spelen zonder trappen of camera',
+      note: 'Blijf op één plek of speel thuis. Alle locaties zijn onderdeel van het verhaal. Je hebt geen gps, camera of wandeling nodig. De buitenroute is niet op toegankelijkheid gecontroleerd.',
+      proceed: 'Open de puzzel zonder te reizen',
+      stop: 'Digitaal controlepunt',
+    },
+    offline: {
+      download: 'Download dit avontuur',
+      retry: 'Opnieuw proberen',
+      verify: 'Download controleren',
+      loading: 'Spelonderdelen laden: stap {n} van {total}',
+      automatic: 'Automatisch downloaden…',
+      preparing: 'Spelbestanden voorbereiden…',
+      progress: '{n} van {total} stappen gecontroleerd',
+      failed: 'Download niet voltooid. Controleer je verbinding en vrije ruimte.',
+      unsupported: 'Offline downloaden is hier niet beschikbaar.',
+      note: 'Bewaar deze spelpagina als bladwijzer. Nieuwe kaarttegels vereisen internet.',
+      ready: 'Klaar voor offline spelen: dit avontuur staat op je toestel.', active: 'Geen bereik: antwoorden worden op dit toestel gecontroleerd.', noPack: 'Geen bereik, en dit avontuur staat nog niet op dit toestel. Open het één keer met internet.', diverged: 'Een deel van je offline voortgang kon niet worden bevestigd, daarom ben je een stap teruggezet. Los dat hoofdstuk opnieuw op om verder te gaan.' },
     variant: { title: 'Een andere waarheid', text: 'Je hebt deze zaak al eens opgelost. Dezelfde stad, dezelfde getuigen — maar deze keer leiden de sporen misschien naar iemand anders.' },
     junior: { label: 'Voor jonge speurders' },
     extras: {
@@ -556,9 +576,10 @@ const nl: Dictionary = {
     sendLink: 'Inloglink versturen',
     sending: 'Versturen…',
     sentTitle: 'Check je e-mail',
-    sentText: 'We hebben een inloglink naar {email} gestuurd. Open hem op dit apparaat om het inloggen af te ronden.',
+    sentText: 'We hebben een inloglink naar {email} gestuurd. Open hem in dezelfde browser om het inloggen af te ronden.',
     resend: 'Ander e-mailadres gebruiken',
     invalidEmail: 'Vul een geldig e-mailadres in.',
+    unavailable: 'Inloggen is hier nog niet beschikbaar. Je kunt zonder account spelen.',
     sendError: 'De link kon niet worden verstuurd. Probeer het opnieuw.',
     signedInAs: 'Ingelogd als',
     signOut: 'Uitloggen',
@@ -568,6 +589,8 @@ const nl: Dictionary = {
     callbackError: 'Die inloglink is ongeldig of verlopen. Vraag een nieuwe aan.',
     dataTitle: 'Jouw gegevens',
     exportData: 'Mijn gegevens downloaden',
+    exportUnavailable: 'De download is nu niet beschikbaar. Probeer het later opnieuw.',
+    exportSignIn: 'Log opnieuw in om je gegevens te downloaden.',
     exportHint: 'Een JSON-kopie van je account, voortgang, toegang en nieuwsbriefstatus.',
     deleteTitle: 'Account verwijderen',
     deleteText: 'Dit verwijdert je account en alle opgeslagen voortgang definitief en kan niet ongedaan worden gemaakt.',
@@ -578,6 +601,7 @@ const nl: Dictionary = {
     deleteError: 'Je account kon niet worden verwijderd. Probeer het opnieuw.',
   },
   newsletter: {
+    title: 'Nieuwsbrief',
     confirmedTitle: 'Aanmelding bevestigd',
     confirmedText: 'Bedankt! Je hoort van ons zodra we live gaan.',
     alreadyText: 'Je aanmelding was al bevestigd.',
@@ -637,6 +661,7 @@ const nl: Dictionary = {
     status: 'Prototype – nog geen commercieel aanbod.',
   },
   notFound: { title: 'Hier loopt het spoor dood', text: 'De pagina die je zoekt bestaat niet.', back: 'Terug naar het begin' },
+  offlinePage: { title: 'Je bent offline', text: 'Deze pagina is niet op dit apparaat opgeslagen. Open een eerder gedownload avontuur of probeer het opnieuw zodra je verbinding hebt.', back: 'Terug naar het begin' },
 };
 
 export default nl;

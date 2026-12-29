@@ -41,6 +41,59 @@ feature.
 - **A pursuer** (`pursuit`): hints bring someone closer. It suits tense stories; the family story has none on purpose.
 - **Interrogations, Morse, the cipher wheel, mirrored writing**: use whatever fits the story.
 
+## Route data gate
+
+Run `npm run check:routes` from the repository root after `npm ci`. It reads the registered
+adventures (including drafts), not a copy of the routes. No account, GPS, camera or network is
+needed. The same check runs before `npm run build`, including in CI. A direct `next build`
+bypasses npm lifecycle scripts: run the check explicitly if using that entry point.
+
+- Each issue gives the adventure and field. Chapter indexes start at zero. Published data errors
+  exit with status 1 before Next builds; draft findings are warnings. Published stories take priority
+  when a draft copies one of their QR codes. The read-only admin content check shares the story checks.
+- Every GPS-enabled or non-simulated checkpoint needs coordinates. Any supplied pair must be finite,
+  with latitude in [-90, 90] and longitude in [-180, 180]. A simulated manual-only stop needs neither
+  a pin nor a QR code. A stop with `qr` enabled needs a non-blank code without surrounding whitespace,
+  unique across active stops. QR matching is case sensitive; the report never prints the payload.
+- Text checks include missing language keys, empty strings, blank lines in lists and Dutch lookups
+  that fell back to English, including in walk narration and scenes. The CLI also checks city,
+  route-presentation and Marktbel texts. Marktbel has no physical stops. This is not a language-quality review.
+
+A passing report is **not outdoor clearance**. Simulated stops are counted separately. Walk each route,
+check safety and accessibility, test real GPS and the printed codes on site and record the results
+before changing its status. For Arnhem see [the pilot checklist](ARNHEM-PILOT.md).
+
+## Player-facing route status
+
+Use `routeStatus` in `src/content/route-status.ts` for every view. New stories default to **Digital demo**.
+Marktbel is a **Play at home** case, not a walk. Price, access, play mode, GPS, QR and a green
+`npm run check:routes` never grant field approval.
+
+1. Prepare the final candidate on a private branch without `fieldReview`. After walking the
+   **entire** route, checking safety, accessibility, GPS and printed QR codes, update the exact
+   meeting point, directions, translations and reviewed stops (`simulated: false`). Test the final
+   candidate on site. Do not mark an unvisited stop as real.
+2. Run `npm run check:routes` or expand **Route version** in the admin content check. Record the
+   complete `route-v1:…` value and ordered checkpoint IDs with the field notes for that candidate.
+   Both checks are read-only. The version is a change detector, **not** evidence of a walk.
+3. Only after explicit human approval, add `fieldReview` in the adventure source with `approved: true`,
+   `stops` (the recorded IDs in order) and `version` (the exact recorded string). Use literal values,
+   never a function of live data. Keep evidence and personal details outside the public story.
+   Recheck the version, mobile views, all languages, signage and route-specific tests before release.
+
+The server checks the recorded SHA-256 against the route in the current build. It covers the story
+and city identifiers, distance, meeting area and website start directions, accessibility, instructions,
+ordered chapters and stops, GPS and map positions, simulation flags, verification methods, exact QR
+values, stop names and walking narration in every language. Price, artwork, puzzle and story prose
+are not directions and do not invalidate a review. Keep navigational text in the reviewed fields.
+Changing the fingerprint schema requires a new version prefix and renewed review.
+
+A draft, simulated stop, missing approval or mismatch cannot display **Tested on site**. A stale
+or incomplete approval blocks publication. Remove `fieldReview` to return to a digital demo; never
+just replace the version to silence a mismatch. Review again after any material change, including
+street closures or a QR sign moved in the real world. Software cannot detect those changes or
+revoke a badge on an older offline copy until the device receives updated content.
+
 ## Checks before you open a pull request
 
 ```

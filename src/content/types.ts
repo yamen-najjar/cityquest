@@ -469,6 +469,8 @@ export interface Adventure {
   city: string;
   status: PublishStatus;
   isDemo: boolean;
+  /** Explicit outdoor approval after fieldwork; ordered checkpoint IDs, never private field notes. */
+  fieldReview?: { approved: true; stops: string[]; version: string };
   /** Mood of the cover artwork. */
   art?: 'dusk' | 'night';
   pursuit?: Pursuit;
@@ -479,7 +481,8 @@ export interface Adventure {
   groupTypes: GroupType[];
   difficulty: Difficulty;
   durationMinutes: { min: number; max: number };
-  distanceKm: number;
+  /** null until there is a credible walking-distance estimate. */
+  distanceKm: number | null;
   teamSize: { min: number; max: number };
   minAge: number;
   languages: Locale[];

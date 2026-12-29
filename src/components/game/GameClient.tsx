@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useModal } from '@/lib/use-modal';
 import type { Adventure, Chapter } from '@/content/types';
 import type { Locale } from '@/i18n/config';
 import type { Dictionary } from '@/i18n/dictionary';
@@ -24,7 +25,11 @@ import { Phone, senderName } from './Phone';
 import { Journal, combinedToast } from './Journal';
 import { Artifact3D } from './lazy';
 import { applyVariant, nextVariant } from '@/lib/engine/variant';
+import { DIVERGED_EVENT, type DivergedDetail } from '@/lib/engine/answer-client';
+import { rewindTo } from '@/lib/engine/rewind';
+import type { RouteStatus } from '@/content/route-labels';
 import { Finale, PursuitMeter, Results, StartScreen } from './Screens';
+import { useOfflineSupport } from './useOfflineSupport';
 
 const PLAYING_KEY = 'cityquest:playing';
 
@@ -32,14 +37,18 @@ type Toast = { id: number; text: string };
 
 export interface GameProps {
   adventure: Adventure;
+  route: RouteStatus;
   locale: Locale;
   cityName: string;
   t: Dictionary['game'];
   achievements: Dictionary['achievements'];
   languageLabel: string;
+  /** Embedded in the admin console: use its language menu and main landmark; no offline pack. */
+  adminPreview?: boolean;
 }
 
-export function GameClient({ adventure: base, locale, cityName, t, achievements, languageLabel }: GameProps) {
+export function GameClient({ adventure: base, route, locale, cityName, t, achievements, languageLabel, adminPreview = false }: GameProps) {
+  const Main = adminPreview ? 'div' : 'main';
   const [loaded, setLoaded] = useState(false);
   const [p, setP] = useState<Progress | null>(null);
   // The truth the next new game tells: a replay of a solved case draws the next variant.
@@ -47,6 +56,12 @@ export function GameClient({ adventure: base, locale, cityName, t, achievements,
   const variantId = p ? p.variant : upcoming;
   const a = useMemo(() => applyVariant(base, variantId), [base, variantId]);
   const [onStart, setOnStart] = useState(true);
+  // A local display preference, not part of a player's account, score or synced game.
+  const [seated, setSeated] = useState(false);
+  const preference = 'cityquest:seated:' + a.slug;
+  useEffect(() => {
+    try { setSeated(localStorage.getItem(preference) === 'yes'); } catch { setSeated(false); }
+  }, [preference]);
   const [now, setNow] = useState(() => Date.now());
   const [showTimer, setShowTimer] = useState(false);
   const [journalOpen, setJournalOpen] = useState(false);
@@ -58,6 +73,8 @@ export function GameClient({ adventure: base, locale, cityName, t, achievements,
   const headingRef = useRef<HTMLHeadingElement>(null);
   const ctx = useMemo(() => contextOf(a), [a]);
   const [three, setThree] = use3D();
+  // Gets the adventure ready for play without reception, and tells when there is none.
+  const offlineSupport = useOfflineSupport(base, !adminPreview && process.env.NEXT_PUBLIC_CQ_STAGE !== 'private');
   const [viewing, setViewing] = useState<string | null>(null);
   // The save as last written, for writes that cannot wait for a render (the page being closed).
   const latest = useRef<Progress | null>(null);
@@ -78,7 +95,9 @@ export function GameClient({ adventure: base, locale, cityName, t, achievements,
   // back into the game; a new visit first shows Continue / Start over.
   useEffect(() => {
     const saved = fit(store.load(a.slug));
-    setP(saved);
+    const resume = saved && !isFinished(saved) && location.hash === '#resume';
+    setP(resume ? reduce(saved, { type: 'tick', now: Date.now() }) : saved);
+    if (resume) setOnStart(false);
     setMutedState(isMuted());
     try {
       if (saved && window.sessionStorage.getItem(PLAYING_KEY) === a.slug) setOnStart(false);
@@ -218,6 +237,19 @@ export function GameClient({ adventure: base, locale, cityName, t, achievements,
     window.setTimeout(() => setToasts((ts) => ts.filter((x) => x.id !== id)), 5000);
   }, []);
 
+  // The server did not know a solve made offline, and the saved game was taken back to that chapter:
+  // follow it on screen, calmly.
+  useEffect(() => {
+    const onDiverged = (e: Event) => {
+      const { slug, chapterId } = (e as CustomEvent<DivergedDetail>).detail;
+      if (slug !== base.slug) return;
+      setP((prev) => (prev ? rewindTo(prev, base.chapters.map((c) => c.id), chapterId) : prev));
+      toast(t.offline.diverged);
+    };
+    window.addEventListener(DIVERGED_EVENT, onDiverged);
+    return () => window.removeEventListener(DIVERGED_EVENT, onDiverged);
+  }, [base, t.offline.diverged, toast]);
+
   // Announce achievements the moment they are earned (not the ones a resumed game already had).
   useEffect(() => {
     if (!p) {
@@ -262,9 +294,9 @@ export function GameClient({ adventure: base, locale, cityName, t, achievements,
   return (
     <div className="flex min-h-dvh flex-col">
       {/* Game bar */}
-      <header className="sticky top-0 z-30 border-b border-white/5 bg-navy/90 backdrop-blur">
+      <header className="game-bar sticky top-0 z-30 border-b border-white/5 bg-navy/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-3xl items-center gap-2 px-4">
-          <Link href={`/${locale}/adventures/${a.slug}`} className="flex items-center gap-2 text-sm text-ivory-dim hover:text-ivory" aria-label={t.exit}>
+          <Link href={adminPreview ? '/admin/adventures' : `/${locale}/adventures/${a.slug}`} className="flex items-center gap-2 text-sm text-ivory-dim hover:text-ivory" aria-label={t.exit}>
             <LogoMark className="h-7 w-7" />
             <span className="hidden sm:inline">{t.exit}</span>
           </Link>
@@ -277,7 +309,6 @@ export function GameClient({ adventure: base, locale, cityName, t, achievements,
               setMutedState(next);
               if (!next) unlockAudio();
             }}
-            aria-pressed={!muted}
             title={muted ? t.sound.off : t.sound.on}
             className={`flex h-9 w-9 items-center justify-center rounded-full border text-sm ${muted ? 'border-white/15 text-ivory-mute' : 'border-gold bg-gold/15 text-gold'}`}
           >
@@ -287,18 +318,22 @@ export function GameClient({ adventure: base, locale, cityName, t, achievements,
           <button
             type="button"
             onClick={() => setThree(!three)}
-            aria-pressed={three}
             title={three ? t.threeD.on : t.threeD.off}
             className={`min-h-[36px] rounded-full border px-2.5 text-xs font-bold ${three ? 'border-gold bg-gold/15 text-gold' : 'border-white/15 text-ivory-mute'}`}
           >
             {t.threeD.toggle}
             <span className="sr-only">{three ? t.threeD.on : t.threeD.off}</span>
           </button>
-          <LanguageSwitcher locale={locale} label={languageLabel} />
+          {!adminPreview && <LanguageSwitcher locale={locale} label={languageLabel} />}
         </div>
+        {offlineSupport.offline && offlineSupport.hasPack && (
+          <p role="status" className="border-t border-gold/20 bg-gold/10 px-4 py-1.5 text-center text-xs text-gold">
+            {t.offline.active}
+          </p>
+        )}
         {p && !onStart && (
-          <div className="mx-auto flex max-w-3xl items-center gap-2 px-4 pb-3">
-            <ol className="flex flex-1 gap-1" aria-label={t.progress}>
+          <div className="mx-auto flex max-w-3xl items-center gap-2 px-4 pb-3 max-[359px]:flex-wrap">
+            <ol className="flex flex-1 gap-1 max-[359px]:min-w-[6rem]" aria-label={t.progress}>
               {a.chapters.map((c, i) => {
                 const done = p.solved.includes(c.id);
                 return (
@@ -312,36 +347,52 @@ export function GameClient({ adventure: base, locale, cityName, t, achievements,
             </ol>
             {a.phone?.length ? (
               <button type="button" onClick={() => setPhoneOpen(true)} className="chip relative min-h-[36px] hover:border-gold/50" aria-haspopup="dialog">
-                📱 {t.phone.open}
+                <span aria-hidden="true">📱</span> {t.phone.open}
+                {unreadCount > 0 && ' '}
                 {unreadCount > 0 && <span className="rounded-full bg-danger px-1.5 text-[10px] font-bold text-white">{unreadCount}</span>}
               </button>
             ) : null}
             <button type="button" onClick={() => setJournalOpen(true)} className="chip min-h-[36px] hover:border-gold/50" aria-haspopup="dialog">
-              📜 {t.journal.open}
+              <span aria-hidden="true">📜</span> {t.journal.open}{' '}
               <span className="rounded-full bg-gold px-1.5 text-[10px] font-bold text-navy">{p.inventory.length}</span>
             </button>
             <button
               type="button"
               onClick={() => setShowTimer((s) => !s)}
               className="chip min-h-[36px] tabular-nums hover:border-gold/50"
-              aria-pressed={timerOn}
               disabled={p.mode === 'expert'}
             >
-              {timerOn ? formatDuration(elapsed) : t.timer}
-              <span className="sr-only">{timerOn ? t.hideTimer : t.showTimer}</span>
+              <span aria-hidden="true">{timerOn ? formatDuration(elapsed) : t.timer}</span>
+              <span className="sr-only">{timerOn ? `${t.hideTimer} (${formatDuration(elapsed)})` : t.showTimer}</span>
             </button>
           </div>
         )}
         {p && !onStart && a.pursuit && !isFinished(p) && <PursuitMeter pursuit={a.pursuit} level={level} locale={locale} />}
       </header>
 
-      <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 pb-16 pt-8">
+      <Main id="main" tabIndex={-1} className="mx-auto w-full max-w-3xl flex-1 px-4 pb-16 pt-8">
+        {(onStart || !p || p.stage === 'travel') && (
+          <div className="mb-5 rounded-2xl border border-gold/30 bg-navy p-4">
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 font-semibold text-gold">
+              <input type="checkbox" className="h-5 w-5 shrink-0" checked={seated} aria-describedby="seated-note"
+                onChange={(event) => {
+                  const value = event.currentTarget.checked;
+                  setSeated(value);
+                  try { localStorage.setItem(preference, value ? 'yes' : 'no'); } catch { /* current view only */ }
+                }} />
+              {t.seated.title}
+            </label>
+            <p id="seated-note" className="text-sm text-ivory-dim">{t.seated.note}</p>
+          </div>
+        )}
         {onStart || !p ? (
           <StartScreen
+            route={route}
             a={a}
             locale={locale}
             t={t}
             saved={p}
+            support={offlineSupport}
             headingRef={headingRef}
             onBegin={(team, mode) => {
               unlockAudio();
@@ -355,6 +406,8 @@ export function GameClient({ adventure: base, locale, cityName, t, achievements,
           <Results a={a} p={p} locale={locale} cityName={cityName} t={t} achievements={achievements} headingRef={headingRef} onRestart={() => setConfirmRestart(true)} />
         ) : chapter ? (
           <ChapterView
+            route={route}
+            seated={seated}
             key={chapter.id}
             a={a}
             chapter={chapter}
@@ -378,7 +431,7 @@ export function GameClient({ adventure: base, locale, cityName, t, achievements,
         ) : (
           <Results a={a} p={p} locale={locale} cityName={cityName} t={t} achievements={achievements} headingRef={headingRef} onRestart={() => setConfirmRestart(true)} />
         )}
-      </main>
+      </Main>
 
       {playing && a.pursuit && (
         <DangerPulse level={level} levels={levels} label={fmt(t.danger.near, { level: a.pursuit.levels[level]?.[locale] ?? '' })} />
@@ -414,48 +467,9 @@ export function GameClient({ adventure: base, locale, cityName, t, achievements,
         />
       )}
 
-      {viewed && (
-        <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/70 p-4 sm:items-center" onClick={() => setViewing(null)}>
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="viewer-title"
-            className="card w-full max-w-md p-5"
-            onClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => e.key === 'Escape' && setViewing(null)}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <h2 id="viewer-title" className="font-display text-2xl">
-                {viewed.name[locale]}
-              </h2>
-              <button type="button" className="btn-ghost min-h-[36px] px-3 py-1" onClick={() => setViewing(null)} autoFocus>
-                {t.threeD.close}
-              </button>
-            </div>
-            <Artifact3D spec={viewed.model} label={viewed.name[locale]} className="mt-3 h-72 w-full bg-navy" />
-            <p className="mt-2 text-center text-xs text-ivory-mute">{t.threeD.drag}</p>
-            <p className="mt-3 text-sm text-ivory-dim">{viewed.description[locale]}</p>
-          </div>
-        </div>
-      )}
+      {viewed && <ItemViewer item={viewed} locale={locale} t={t} onClose={() => setViewing(null)} />}
 
-      {confirmRestart && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center">
-          <div role="alertdialog" aria-modal="true" aria-labelledby="restart-title" className="card w-full max-w-sm p-6">
-            <p id="restart-title" className="text-ivory">
-              {t.restartConfirm}
-            </p>
-            <div className="mt-5 flex justify-end gap-3">
-              <button type="button" className="btn-ghost" onClick={() => setConfirmRestart(false)} autoFocus>
-                {t.cancel}
-              </button>
-              <button type="button" className="btn-gold" onClick={restart}>
-                {t.confirm}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {confirmRestart && <RestartDialog t={t} onCancel={() => setConfirmRestart(false)} onConfirm={restart} />}
 
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex flex-col items-center gap-2 px-4">
         {toasts.map((x) => (
@@ -463,6 +477,52 @@ export function GameClient({ adventure: base, locale, cityName, t, achievements,
             {x.text}
           </p>
         ))}
+      </div>
+    </div>
+  );
+}
+
+/** The 3D look at one item, over the journal. */
+function ItemViewer({ item, locale, t, onClose }: { item: Adventure['items'][number]; locale: Locale; t: Dictionary['game']; onClose: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useModal(ref, onClose);
+  return (
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/70 p-4 sm:items-center" onClick={onClose}>
+      <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="viewer-title" className="card w-full max-w-md p-5" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-start justify-between gap-3">
+          <h2 id="viewer-title" className="font-display text-2xl">
+            {item.name[locale]}
+          </h2>
+          <button type="button" className="btn-ghost min-h-[36px] px-3 py-1" onClick={onClose} autoFocus>
+            {t.threeD.close}
+          </button>
+        </div>
+        <Artifact3D spec={item.model} label={item.name[locale]} className="mt-3 h-72 w-full bg-navy" />
+        <p className="mt-2 text-center text-xs text-ivory-mute">{t.threeD.drag}</p>
+        <p className="mt-3 text-sm text-ivory-dim">{item.description[locale]}</p>
+      </div>
+    </div>
+  );
+}
+
+/** "Start over?": Escape cancels, focus stays inside until answered, and returns to the button that asked. */
+function RestartDialog({ t, onCancel, onConfirm }: { t: Dictionary['game']; onCancel: () => void; onConfirm: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useModal(ref, onCancel);
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center">
+      <div ref={ref} tabIndex={-1} role="alertdialog" aria-modal="true" aria-labelledby="restart-title" className="card w-full max-w-sm p-6">
+        <p id="restart-title" className="text-ivory">
+          {t.restartConfirm}
+        </p>
+        <div className="mt-5 flex justify-end gap-3">
+          <button type="button" className="btn-ghost" onClick={onCancel} autoFocus>
+            {t.cancel}
+          </button>
+          <button type="button" className="btn-gold" onClick={onConfirm}>
+            {t.confirm}
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -2,20 +2,23 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-const LINKS = [
-  { href: '/admin', label: 'Overview' },
-  { href: '/admin/adventures', label: 'Adventures' },
-  { href: '/admin/content', label: 'Content check' },
-  { href: '/admin/access', label: 'Access & orders' },
-  { href: '/admin/players', label: 'Players' },
-  { href: '/admin/newsletter', label: 'Newsletter' },
-];
+import { adminText } from '@/i18n/admin';
+import type { Locale } from '@/i18n/config';
 
-export function AdminNav() {
+export function AdminNav({ locale }: { locale: Locale }) {
+  const t = adminText(locale);
+  const links = [
+    { href: '/admin', label: t.overview },
+    { href: '/admin/adventures', label: t.adventures },
+    { href: '/admin/content', label: t.contentCheck },
+    { href: '/admin/access', label: t.accessOrders },
+    { href: '/admin/players', label: t.players },
+    { href: '/admin/newsletter', label: t.newsletter },
+  ];
   const pathname = usePathname();
   return (
-    <nav className="flex gap-1 overflow-x-auto px-2 md:flex-col md:px-3">
-      {LINKS.map((l) => {
+    <nav aria-label={t.console} className="flex w-full min-w-0 gap-1 overflow-x-auto px-2 md:flex-col md:px-3">
+      {links.map((l) => {
         const active = l.href === '/admin' ? pathname === '/admin' : pathname.startsWith(l.href);
         return (
           <Link

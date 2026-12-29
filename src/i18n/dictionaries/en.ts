@@ -22,13 +22,11 @@ const en = {
     banner: 'Prototype: the demo adventure uses simulated checkpoints and is free to play. Purchases are not available yet.',
   },
   home: {
-    heroTitle: 'A detective story you play where it happens.',
-    heroSub: '{n} places in {cities}, {min} to {max} minutes on foot, one phone for the whole team.',
+    heroTitle: 'Who took the market bell?',
     citiesOr: '{a} or {b}',
-    heroWhen: 'where the demo begins',
-    heroStories: 'or look at the stories first',
-    messageAria: 'The first message from {name}',
-    storiesTitle: 'Choose a case',
+    resume: 'Continue playing',
+    heroStories: 'Browse longer cases',
+    storiesTitle: 'Longer cases',
     storiesLead:
       'Every case has {n} chapters. The phone sends your team from place to place, and at the end you accuse someone, with proof.',
     readCase: 'Read the case',
@@ -51,7 +49,7 @@ const en = {
     phoneGameAlt:
       'Game screen: the phone window in the game, with the tabs Messages, Files and Browser and a first message from an unknown number.',
     demoNote:
-      'The demo above is {title}; the other stories have a demo too. The checkpoints are simulated, so you can play them anywhere, at home too.',
+      'You can play {title} anywhere, including at home. Its checkpoints are simulated.',
     practicalTitle: 'Practical',
     bringLabel: 'What to bring',
     bring: 'A charged phone, shoes you can walk in, a pen if you print the case dossier, and someone to argue with.',
@@ -66,7 +64,7 @@ const en = {
     languagesGroup: '{titles}: {languages}.',
     statusLabel: 'Where we stand',
     status:
-      'CityQuest is a prototype and you cannot buy yet. The demo uses simulated checkpoints and no route has been walked and checked yet, so do not use it as directions.',
+      'CityQuest is a prototype. Purchases are not available yet. Check each case to see whether its route has been tested on site. Do not use a digital demo for directions.',
     faqTitle: 'Questions',
     faq: [
       { q: 'What do I need to play?', a: 'A smartphone with a browser. No app is needed. You can play the demo anywhere.' },
@@ -140,7 +138,7 @@ const en = {
   },
   themes: { mystery: 'Mystery', treasure: 'Treasure hunt', escape: 'Outdoor escape', detective: 'Detective' },
   difficulty: { easy: 'Easy', medium: 'Medium', hard: 'Hard' },
-  groups: { friends: 'Friends', family: 'Families', couples: 'Couples', corporate: 'Companies' },
+  groups: { solo: 'Solo', duo: 'Online duo', friends: 'Friends', family: 'Families', couples: 'Couples', corporate: 'Companies' },
   card: {
     duration: 'Duration',
     distance: 'Walking distance',
@@ -155,6 +153,7 @@ const en = {
   },
   units: {
     minutes: '{min}–{max} min',
+    unmeasured: 'Distance not yet measured',
     km: 'approx. {n} km',
     people: '{min}–{max} people',
     age: '{n}+',
@@ -182,6 +181,7 @@ const en = {
     firstMessage: 'the first message',
     openingScene: 'the opening scene',
     routeTitle: 'The route',
+    routeUnmeasured: 'This story has {n} simulated checkpoints. The walking route has not been tested.',
     routeIntro:
       'A walk of {distance} with {n} checkpoints. This is a diagram, not a map: the exact route follows once it has been walked and checked.',
     routePlacesReal: 'On the way you pass places you may already know.',
@@ -228,12 +228,13 @@ const en = {
     progress: 'Progress',
     checkpoint: 'Next checkpoint',
     simulated: 'Simulated checkpoint',
-    simulatedHelp: 'The pin is an approximate demo location. Confirm to continue the story.',
+    simulatedHelp: 'This is a game, not directions. Stay outside in public areas. Use your host’s test card or confirm manually.',
     arrive: 'I am at the checkpoint',
     gpsHere: 'I’m here',
     gpsLocating: 'Locating you…',
     gpsArrived: 'You’re here. Nicely done.',
     gpsContinue: 'Continue to the puzzle',
+    gpsFarDemo: 'The demo pin is about {d} away. Do not walk towards it to pass the GPS check. Confirm manually.',
     gpsFar: 'You’re about {d} away — keep going toward the checkpoint.',
     gpsCheckAgain: 'Check again',
     gpsOff: 'Location is off or blocked.',
@@ -242,6 +243,7 @@ const en = {
     gpsNote: 'Uses your location on this device only — never stored or sent.',
     gpsSimulatedNote: 'This checkpoint is simulated, so GPS won’t match — just confirm manually.',
     qrScan: 'Scan QR code',
+    qrDemoPrompt: 'Scan your host’s test card. There are no game codes posted on site.',
     qrPrompt: 'Point your camera at the checkpoint’s QR code.',
     qrNoCamera: 'No camera available on this device.',
     qrDenied: 'Camera access is off or blocked.',
@@ -257,6 +259,24 @@ const en = {
     emptyAnswer: 'Type an answer first.',
     networkError: 'Your answer could not be checked. Check your connection and try again.',
     tooFast: 'Too many tries in a short time. Wait a moment, then try again.',
+    seated: {
+      title: 'Play without stairs or a camera',
+      note: 'Stay in one spot or play at home. Locations belong to the story. No GPS, camera or walking is needed. The outdoor route has not been checked for accessibility.',
+      proceed: 'Open the puzzle without travelling',
+      stop: 'Digital checkpoint',
+    },
+    offline: {
+      download: 'Download this adventure',
+      retry: 'Retry download',
+      verify: 'Check download',
+      loading: 'Loading game components: step {n} of {total}',
+      automatic: 'Downloading automatically…',
+      preparing: 'Preparing game files…',
+      progress: '{n} of {total} steps verified',
+      failed: 'Download incomplete. Check your connection and free space.',
+      unsupported: 'Offline downloads are unavailable here.',
+      note: 'Bookmark this game page. New map tiles require internet.',
+      ready: 'Ready for offline play: this adventure is on your device.', active: 'No reception: answers are checked on this device.', noPack: 'No reception, and this adventure isn’t on this device yet. Open it once with internet.', diverged: 'Part of your offline progress could not be confirmed, so the game took you back a step. Solve that chapter again to continue.' },
     variant: { title: 'Another truth', text: 'You have solved this case before. Same city, same witnesses — but this time the clues may lead to someone else.' },
     junior: { label: 'For young detectives' },
     extras: {
@@ -552,9 +572,10 @@ const en = {
     sendLink: 'Send sign-in link',
     sending: 'Sending…',
     sentTitle: 'Check your email',
-    sentText: 'We sent a sign-in link to {email}. Open it on this device to finish signing in.',
+    sentText: 'We sent a sign-in link to {email}. Open it in the same browser to finish signing in.',
     resend: 'Use a different email',
     invalidEmail: 'Please enter a valid email address.',
+    unavailable: 'Sign-in is not available here yet. You can play without an account.',
     sendError: 'The link could not be sent. Please try again.',
     signedInAs: 'Signed in as',
     signOut: 'Sign out',
@@ -564,6 +585,8 @@ const en = {
     callbackError: 'That sign-in link is invalid or has expired. Please request a new one.',
     dataTitle: 'Your data',
     exportData: 'Download my data',
+    exportUnavailable: 'The download is unavailable right now. Please try again later.',
+    exportSignIn: 'Sign in again to download your data.',
     exportHint: 'A JSON copy of your account, progress, access and newsletter status.',
     deleteTitle: 'Delete account',
     deleteText: 'This permanently deletes your account and all saved progress, and cannot be undone.',
@@ -574,6 +597,7 @@ const en = {
     deleteError: 'Your account could not be deleted. Please try again.',
   },
   newsletter: {
+    title: 'Newsletter',
     confirmedTitle: 'Subscription confirmed',
     confirmedText: 'Thank you. You will hear from us about the launch.',
     alreadyText: 'Your subscription was already confirmed.',
@@ -636,6 +660,7 @@ const en = {
     status: 'Prototype — not yet a commercial offer.',
   },
   notFound: { title: 'This trail goes cold', text: 'The page you were looking for does not exist.', back: 'Back to the start' },
+  offlinePage: { title: 'You are offline', text: 'This page is not saved on your device. Open a downloaded adventure or reconnect and try again.', back: 'Back to the start' },
 };
 
 export default en;

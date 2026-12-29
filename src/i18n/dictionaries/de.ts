@@ -25,13 +25,11 @@ const de: Dictionary = {
       'Prototyp: Das Demo-Abenteuer nutzt simulierte Kontrollpunkte und ist kostenlos. Käufe sind noch nicht verfügbar.',
   },
   home: {
-    heroTitle: 'Eine Detektivgeschichte, die du dort spielst, wo sie geschieht.',
-    heroSub: '{n} Orte in {cities}, {min} bis {max} Minuten unterwegs, ein Telefon für das ganze Team.',
+    heroTitle: 'Wer nahm die Marktglocke mit?',
     citiesOr: '{a} oder {b}',
-    heroWhen: 'der Anfang der Demo',
-    heroStories: 'oder sieh dir zuerst die Geschichten an',
-    messageAria: 'Die erste Nachricht von {name}',
-    storiesTitle: 'Wähle einen Fall',
+    resume: 'Weiterspielen',
+    heroStories: 'Längere Fälle entdecken',
+    storiesTitle: 'Längere Fälle',
     storiesLead:
       'Jeder Fall hat {n} Kapitel. Das Telefon schickt dein Team von Ort zu Ort, und am Ende beschuldigst du mit Beweisen jemanden.',
     readCase: 'Den Fall lesen',
@@ -55,7 +53,7 @@ const de: Dictionary = {
     phoneGameAlt:
       'Spielbildschirm: das Telefonfenster im Spiel mit den Reitern Nachrichten, Dateien und Browser und einer ersten Nachricht von einer unbekannten Nummer.',
     demoNote:
-      'Die Demo oben ist {title}; auch die anderen Geschichten haben eine Demo. Die Kontrollpunkte sind simuliert, du kannst sie also überall spielen, auch zu Hause.',
+      'Du kannst {title} überall spielen, auch zu Hause. Die Kontrollpunkte sind simuliert.',
     practicalTitle: 'Praktisches',
     bringLabel: 'Mitbringen',
     bring: 'Ein aufgeladenes Telefon, Schuhe zum Laufen, einen Stift, wenn du die Ermittlungsakte druckst, und jemanden zum Diskutieren.',
@@ -71,7 +69,7 @@ const de: Dictionary = {
     languagesGroup: '{titles}: {languages}.',
     statusLabel: 'Wo wir stehen',
     status:
-      'CityQuest ist ein Prototyp, und kaufen ist noch nicht möglich. Die Demo nutzt simulierte Kontrollpunkte, und keine Route wurde bisher zu Fuß geprüft. Nutze sie also nicht als Wegbeschreibung.',
+      'CityQuest ist ein Prototyp. Käufe sind noch nicht möglich. Prüfe bei jedem Fall, ob die Strecke vor Ort getestet wurde. Nutze eine digitale Demo nicht als Wegbeschreibung.',
     faqTitle: 'Fragen',
     faq: [
       { q: 'Was brauche ich zum Spielen?', a: 'Ein Smartphone mit Browser. Eine App ist nicht nötig. Die Demo kannst du überall spielen.' },
@@ -145,7 +143,7 @@ const de: Dictionary = {
   },
   themes: { mystery: 'Mystery', treasure: 'Schnitzeljagd', escape: 'Outdoor-Escape', detective: 'Detektiv' },
   difficulty: { easy: 'Leicht', medium: 'Mittel', hard: 'Schwer' },
-  groups: { friends: 'Freunde', family: 'Familien', couples: 'Paare', corporate: 'Firmen' },
+  groups: { solo: 'Allein', duo: 'Online-Duo', friends: 'Freunde', family: 'Familien', couples: 'Paare', corporate: 'Firmen' },
   card: {
     duration: 'Dauer',
     distance: 'Gehstrecke',
@@ -160,6 +158,7 @@ const de: Dictionary = {
   },
   units: {
     minutes: '{min}–{max} Min.',
+    unmeasured: 'Strecke noch nicht vermessen',
     km: 'ca. {n} km',
     people: '{min}–{max} Personen',
     age: 'ab {n}',
@@ -187,6 +186,7 @@ const de: Dictionary = {
     firstMessage: 'die erste Nachricht',
     openingScene: 'die erste Szene',
     routeTitle: 'Die Route',
+    routeUnmeasured: 'Diese Geschichte hat {n} simulierte Kontrollpunkte. Die Strecke wurde noch nicht zu Fuß geprüft.',
     routeIntro:
       'Ein Spaziergang von {distance} mit {n} Kontrollpunkten. Das ist ein Schema, keine Karte: Die genaue Route folgt, sobald sie zu Fuß geprüft ist.',
     routePlacesReal: 'Unterwegs kommst du an Orten vorbei, die du vielleicht schon kennst.',
@@ -234,12 +234,13 @@ const de: Dictionary = {
     progress: 'Fortschritt',
     checkpoint: 'Nächster Kontrollpunkt',
     simulated: 'Simulierter Kontrollpunkt',
-    simulatedHelp: 'Die Markierung ist ein ungefährer Demo-Ort. Bestätige, um die Geschichte fortzusetzen.',
+    simulatedHelp: 'Dies ist ein Spiel, keine Wegbeschreibung. Bleib draußen auf öffentlichen Wegen. Nutze die Testkarte der Spielleitung oder bestätige manuell.',
     arrive: 'Ich bin am Kontrollpunkt',
     gpsHere: 'Ich bin da',
     gpsLocating: 'Dein Standort wird ermittelt…',
     gpsArrived: 'Du bist da. Gut gemacht.',
     gpsContinue: 'Weiter zum Rätsel',
+    gpsFarDemo: 'Die Demo-Markierung ist etwa {d} entfernt. Geh für die GPS-Prüfung nicht dorthin. Bestätige manuell.',
     gpsFar: 'Du bist noch etwa {d} entfernt — geh weiter zum Kontrollpunkt.',
     gpsCheckAgain: 'Erneut prüfen',
     gpsOff: 'Standort ist aus oder blockiert.',
@@ -248,6 +249,7 @@ const de: Dictionary = {
     gpsNote: 'Nutzt deinen Standort nur auf diesem Gerät — nie gespeichert oder gesendet.',
     gpsSimulatedNote: 'Dieser Kontrollpunkt ist simuliert, daher passt GPS nicht — bestätige einfach manuell.',
     qrScan: 'QR-Code scannen',
+    qrDemoPrompt: 'Scanne die Testkarte der Spielleitung. Vor Ort sind keine Spielcodes angebracht.',
     qrPrompt: 'Richte deine Kamera auf den QR-Code am Kontrollpunkt.',
     qrNoCamera: 'Keine Kamera auf diesem Gerät verfügbar.',
     qrDenied: 'Kamerazugriff ist aus oder blockiert.',
@@ -263,6 +265,24 @@ const de: Dictionary = {
     emptyAnswer: 'Gib zuerst eine Antwort ein.',
     networkError: 'Deine Antwort konnte nicht geprüft werden. Prüfe die Verbindung und versuch es erneut.',
     tooFast: 'Zu viele Versuche in kurzer Zeit. Warte einen Moment und versuche es dann noch einmal.',
+    seated: {
+      title: 'Ohne Treppen und Kamera spielen',
+      note: 'Bleibt an einem Ort oder spielt zu Hause. Die Orte gehören zur Geschichte. Kein GPS, keine Kamera und kein Fußweg nötig. Die Außenroute ist nicht auf Barrierefreiheit geprüft.',
+      proceed: 'Rätsel ohne Ortswechsel öffnen',
+      stop: 'Digitaler Kontrollpunkt',
+    },
+    offline: {
+      download: 'Dieses Abenteuer herunterladen',
+      retry: 'Erneut versuchen',
+      verify: 'Download prüfen',
+      loading: 'Spielinhalte laden: Schritt {n} von {total}',
+      automatic: 'Automatischer Download läuft…',
+      preparing: 'Spieldateien werden vorbereitet…',
+      progress: '{n} von {total} Schritten geprüft',
+      failed: 'Download unvollständig. Prüfe Verbindung und Speicherplatz.',
+      unsupported: 'Offline-Downloads sind hier nicht verfügbar.',
+      note: 'Speichere diese Spielseite als Lesezeichen. Neue Kartenkacheln benötigen Internet.',
+      ready: 'Bereit fürs Offline-Spielen: Dieses Abenteuer ist auf deinem Gerät.', active: 'Kein Empfang: Antworten werden auf diesem Gerät geprüft.', noPack: 'Kein Empfang, und dieses Abenteuer ist noch nicht auf diesem Gerät. Öffne es einmal mit Internet.', diverged: 'Ein Teil deines Offline-Fortschritts konnte nicht bestätigt werden, darum bist du einen Schritt zurückgesetzt worden. Löse dieses Kapitel noch einmal, um weiterzumachen.' },
     variant: { title: 'Eine andere Wahrheit', text: 'Du hast diesen Fall schon einmal gelöst. Dieselbe Stadt, dieselben Zeugen – doch diesmal führen die Spuren vielleicht zu jemand anderem.' },
     junior: { label: 'Für junge Detektive' },
     extras: {
@@ -558,9 +578,10 @@ const de: Dictionary = {
     sendLink: 'Anmeldelink senden',
     sending: 'Wird gesendet…',
     sentTitle: 'Sieh in deinem Postfach nach',
-    sentText: 'Wir haben einen Anmeldelink an {email} gesendet. Öffne ihn auf diesem Gerät, um die Anmeldung abzuschließen.',
+    sentText: 'Wir haben einen Anmeldelink an {email} gesendet. Öffne ihn in demselben Browser, um die Anmeldung abzuschließen.',
     resend: 'Andere E-Mail-Adresse verwenden',
     invalidEmail: 'Bitte gib eine gültige E-Mail-Adresse ein.',
+    unavailable: 'Anmelden ist hier noch nicht verfügbar. Du kannst ohne Konto spielen.',
     sendError: 'Der Link konnte nicht gesendet werden. Bitte versuche es erneut.',
     signedInAs: 'Angemeldet als',
     signOut: 'Abmelden',
@@ -570,6 +591,8 @@ const de: Dictionary = {
     callbackError: 'Dieser Anmeldelink ist ungültig oder abgelaufen. Bitte fordere einen neuen an.',
     dataTitle: 'Deine Daten',
     exportData: 'Meine Daten herunterladen',
+    exportUnavailable: 'Der Download ist derzeit nicht verfügbar. Bitte versuche es später erneut.',
+    exportSignIn: 'Melde dich erneut an, um deine Daten herunterzuladen.',
     exportHint: 'Eine JSON-Kopie deines Kontos, Fortschritts, Zugangs und Newsletter-Status.',
     deleteTitle: 'Konto löschen',
     deleteText: 'Dies löscht dein Konto und den gesamten gespeicherten Fortschritt endgültig und kann nicht rückgängig gemacht werden.',
@@ -580,6 +603,7 @@ const de: Dictionary = {
     deleteError: 'Dein Konto konnte nicht gelöscht werden. Bitte versuche es erneut.',
   },
   newsletter: {
+    title: 'Newsletter',
     confirmedTitle: 'Anmeldung bestätigt',
     confirmedText: 'Danke! Du hörst von uns, sobald es losgeht.',
     alreadyText: 'Deine Anmeldung war bereits bestätigt.',
@@ -643,6 +667,7 @@ const de: Dictionary = {
     text: 'Die gesuchte Seite gibt es nicht.',
     back: 'Zurück zum Start',
   },
+  offlinePage: { title: 'Du bist offline', text: 'Diese Seite ist nicht auf deinem Gerät gespeichert. Öffne ein heruntergeladenes Abenteuer oder versuche es mit Internet erneut.', back: 'Zurück zum Anfang' },
 };
 
 export default de;

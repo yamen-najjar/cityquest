@@ -1,5 +1,7 @@
 'use client';
 
+import { RouteBadge } from '@/components/RouteBadge';
+import type { RouteStatus } from '@/content/route-labels';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Adventure, Chapter } from '@/content/types';
@@ -7,6 +9,7 @@ import type { Locale } from '@/i18n/config';
 import type { Dictionary } from '@/i18n/dictionary';
 import { fmt } from '@/i18n/fmt';
 import { sfx, speak, stopSpeaking } from '@/lib/audio';
+import { checkAnswer } from '@/lib/engine/answer-client';
 import { threatLevel, type Action, type Progress, gentle } from '@/lib/engine/progress';
 import { prefersReducedMotion } from '../three/support';
 import { DemoMap } from './DemoMap';
@@ -21,11 +24,13 @@ import { OrderStrips } from './puzzles/OrderStrips';
 import { Reveal } from './puzzles/Reveal';
 import { SymbolEquations } from './SymbolEquations';
 
-type Feedback = 'correct' | 'incorrect' | 'empty' | 'choose' | 'network' | 'slow' | null;
+type Feedback = 'correct' | 'incorrect' | 'empty' | 'choose' | 'network' | 'nopack' | 'diverged' | 'slow' | null;
 export type HeadingRef = React.RefObject<HTMLHeadingElement | null>;
 
 export function ChapterView({
+  seated,
   a,
+  route,
   chapter,
   index,
   p,
@@ -38,7 +43,9 @@ export function ChapterView({
   onHint,
   onClues,
 }: {
+  seated: boolean;
   a: Adventure;
+  route: RouteStatus;
   chapter: Chapter;
   index: number;
   p: Progress;
@@ -70,7 +77,7 @@ export function ChapterView({
   const arrival = useRef<HTMLDivElement>(null);
   const [arrivalInView, setArrivalInView] = useState(true);
   useEffect(() => {
-    if (p.stage !== 'travel') return;
+    if (seated || p.stage !== 'travel') return;
     // Measured on scroll, resize and layout changes (a map or scene loading above moves the card). An
     // IntersectionObserver missed the change when the bar was tapped while the page was still settling.
     let frame = 0;
@@ -93,7 +100,7 @@ export function ChapterView({
       ro?.disconnect();
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [p.stage]);
+  }, [p.stage, seated]);
   const useLock = three && digits > 0 && !typing;
   const inspect3D = three && !!puzzle.model;
   const hintsShown = p.hintsUsed[chapter.id] ?? 0;
@@ -152,17 +159,16 @@ export function ChapterView({
     setChecking(true);
     setFeedback(null);
     try {
-      const res = await fetch(`/api/game/${a.slug}/check`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chapterId: chapter.id, answer: guess, variant: p.variant ?? undefined }),
-      });
-      if (res.status === 429) {
+      const res = await checkAnswer(a.slug, { chapterId: chapter.id, answer: guess, variant: p.variant });
+      if (res.status === 'slow') {
         setFeedback('slow');
         return;
       }
-      if (!res.ok) throw new Error(String(res.status));
-      const { correct } = (await res.json()) as { correct: boolean };
+      if (res.status === 'failed') {
+        setFeedback(res.reason);
+        return;
+      }
+      const { correct } = res;
       if (correct) {
         setFeedback('correct');
         sfx(useLock ? 'unlock' : 'correct');
@@ -195,6 +201,8 @@ export function ChapterView({
     empty: t.emptyAnswer,
     choose: t.chooseOne,
     network: t.networkError,
+    nopack: t.offline.noPack,
+    diverged: t.offline.diverged,
     slow: t.tooFast,
   };
 
@@ -215,11 +223,11 @@ export function ChapterView({
     <article className="animate-rise" aria-labelledby="chapter-title">
       <div className="flex items-start justify-between gap-3">
         <p className="eyebrow">{fmt(t.chapterOf, { n: index + 1, total })}</p>
-        <button type="button" onClick={readAloud} className="chip min-h-[32px] hover:border-gold/50" aria-pressed={reading}>
-          {reading ? `■ ${t.sound.stop}` : `🔊 ${t.sound.read}`}
+        <button type="button" onClick={readAloud} className="chip min-h-[44px] hover:border-gold/50">
+          <span aria-hidden="true">{reading ? '■' : '🔊'}</span> {reading ? t.sound.stop : t.sound.read}
         </button>
       </div>
-      <h1 id="chapter-title" ref={headingRef} tabIndex={-1} className="mt-2 font-display text-4xl font-semibold leading-tight sm:text-5xl">
+      <h1 id="chapter-title" ref={p.stage === 'solved' ? undefined : headingRef} tabIndex={-1} className="mt-2 font-display text-4xl font-semibold leading-tight sm:text-5xl">
         {chapter.title[locale]}
       </h1>
       {three && p.stage === 'travel' && chapter.scenes?.intro && (
@@ -233,13 +241,24 @@ export function ChapterView({
         ))}
       </div>
 
-      {p.stage === 'travel' && chapter.walk?.length ? <WalkAudio lines={chapter.walk} locale={locale} t={t} /> : null}
+      {!seated && p.stage === 'travel' && chapter.walk?.length ? <WalkAudio lines={chapter.walk} locale={locale} t={t} /> : null}
 
-      {p.stage === 'travel' && (
+      {p.stage === 'travel' && seated && (
+        <section className="card mt-8 space-y-3 p-5" aria-labelledby="seated-title">
+          <h2 className="eyebrow" id="seated-title">{t.seated.stop}</h2>
+          <p>{chapter.checkpoint.name[locale]}</p>
+          <button type="button" className="btn-gold" onClick={() => dispatch({ type: 'arrive' })}>
+            {t.seated.proceed}
+          </button>
+        </section>
+      )}
+
+      {p.stage === 'travel' && !seated && (
         <section className="mt-10 space-y-4" aria-labelledby="cp-title">
           <h2 id="cp-title" className="eyebrow">
             {t.checkpoint}
           </h2>
+          <RouteBadge status={route} locale={locale} explain />
           {chapter.checkpoint.coordinates ? (
             <RealMap chapters={a.chapters} current={index} solved={p.solved} locale={locale} labels={{ title: t.map, note: t.mapNote, destination: t.destination, done: t.done }} userPosition={userPosition} />
           ) : three ? (
@@ -270,7 +289,7 @@ export function ChapterView({
               <body>: the chapter's entrance animation (a transform) would otherwise pin it to the article. */}
           {!arrivalInView &&
             createPortal(
-              <div className="fixed inset-x-0 bottom-0 z-30 border-t border-gold/25 bg-navy/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:hidden">
+              <div role="region" aria-label={`${t.goToCheckpoint}: ${chapter.checkpoint.name[locale]}`} className="fixed inset-x-0 bottom-0 z-30 border-t border-gold/25 bg-navy/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:hidden">
                 <div className="mx-auto flex max-w-3xl items-center gap-3">
                   <p className="min-w-0 flex-1 truncate text-sm">
                     <span className="text-gold" aria-hidden="true">
@@ -375,7 +394,7 @@ export function ChapterView({
                   open={opening}
                   labels={{ dial: t.threeD.dial, up: t.threeD.up, down: t.threeD.down, hint: t.threeD.lockHint }}
                 />
-                <button type="button" className="mt-2 text-xs text-ivory-mute underline underline-offset-2 hover:text-ivory" onClick={() => setTyping(true)}>
+                <button type="button" className="mt-2 min-h-[32px] text-xs text-ivory-mute underline underline-offset-2 hover:text-ivory" onClick={() => setTyping(true)}>
                   {t.threeD.typeCode}
                 </button>
               </div>
@@ -409,7 +428,7 @@ export function ChapterView({
                   aria-describedby="feedback"
                 />
                 {three && digits > 0 && (
-                  <button type="button" className="justify-self-start text-xs text-ivory-mute underline underline-offset-2 hover:text-ivory" onClick={() => setTyping(false)}>
+                  <button type="button" className="min-h-[32px] justify-self-start text-xs text-ivory-mute underline underline-offset-2 hover:text-ivory" onClick={() => setTyping(false)}>
                     {t.threeD.useDials}
                   </button>
                 )}
@@ -431,12 +450,15 @@ export function ChapterView({
               <p className="text-xs text-ivory-mute">{t.expertNoHints}</p>
             ) : (
               <>
-                {puzzle.hints.slice(0, hintsShown).map((h, i) => (
-                  <div key={i} className={`rounded-xl border p-4 text-sm ${i === lastHint ? 'border-danger/40 bg-danger/5' : 'border-gold/25 bg-gold/[0.06]'}`}>
-                    <p className="text-xs font-semibold text-gold">{i === lastHint ? t.solutionLabel : fmt(t.hintLabel, { n: i + 1, total: puzzle.hints.length })}</p>
-                    <p className="mt-1 text-ivory">{h[locale]}</p>
-                  </div>
-                ))}
+                {/* A new hint is announced. While empty the wrapper leaves the flow, so it adds no spacing. */}
+                <div aria-live="polite" className="space-y-3 empty:absolute">
+                  {puzzle.hints.slice(0, hintsShown).map((h, i) => (
+                    <div key={i} className={`rounded-xl border p-4 text-sm ${i === lastHint ? 'border-danger/40 bg-danger/5' : 'border-gold/25 bg-gold/[0.06]'}`}>
+                      <p className="text-xs font-semibold text-gold">{i === lastHint ? t.solutionLabel : fmt(t.hintLabel, { n: i + 1, total: puzzle.hints.length })}</p>
+                      <p className="mt-1 text-ivory">{h[locale]}</p>
+                    </div>
+                  ))}
+                </div>
                 {hintsShown < puzzle.hints.length ? (
                   <>
                     {/* Two wrong answers: offer the help, and say what it costs. */}
@@ -479,7 +501,8 @@ export function ChapterView({
       {p.stage === 'solved' && (
         <section className="mt-10" aria-labelledby="solved-title">
           <div className="card border-gold/30 p-6">
-            <h2 id="solved-title" className="font-display text-3xl text-gold">
+            {/* Focus lands here, so "Correct!" is announced once, by the focus move. */}
+            <h2 id="solved-title" ref={headingRef} tabIndex={-1} className="font-display text-3xl text-gold">
               {t.correct}
             </h2>
             {three && chapter.scenes?.success && (
@@ -545,10 +568,10 @@ function WalkAudio({ lines, locale, t }: { lines: NonNullable<Chapter['walk']>; 
     <section className="mt-8 rounded-2xl border border-gold/25 bg-gold/[0.04] p-4" aria-labelledby="walk-title">
       <div className="flex items-center justify-between gap-3">
         <h2 id="walk-title" className="eyebrow">
-          🎧 {t.walk.title}
+          <span aria-hidden="true">🎧</span> {t.walk.title}
         </h2>
         <button type="button" className="btn-ghost min-h-[40px] px-4 py-1.5 text-sm" onClick={toggle}>
-          {playing ? `■ ${t.walk.stop}` : `▶ ${t.walk.play}`}
+          <span aria-hidden="true">{playing ? '■' : '▶'}</span> {playing ? t.walk.stop : t.walk.play}
         </button>
       </div>
       <div className="mt-3 space-y-1 font-display text-lg italic text-ivory-dim">

@@ -10,11 +10,12 @@ export interface ProgressStore {
 }
 
 const PREFIX = 'cityquest:progress:';
+export const progressKey = (slug: string) => PREFIX + slug;
 
 export const localProgressStore: ProgressStore = {
   load(adventure) {
     try {
-      const raw = window.localStorage.getItem(PREFIX + adventure);
+      const raw = window.localStorage.getItem(progressKey(adventure));
       return raw ? parseProgress(JSON.parse(raw), adventure) : null;
     } catch {
       return null;
@@ -22,14 +23,14 @@ export const localProgressStore: ProgressStore = {
   },
   save(p) {
     try {
-      window.localStorage.setItem(PREFIX + p.adventure, JSON.stringify(p));
+      window.localStorage.setItem(progressKey(p.adventure), JSON.stringify(p));
     } catch {
       // Private mode or a full quota: the game keeps working, it just will not resume after a reload.
     }
   },
   clear(adventure) {
     try {
-      window.localStorage.removeItem(PREFIX + adventure);
+      window.localStorage.removeItem(progressKey(adventure));
     } catch {
       /* nothing saved to clear */
     }

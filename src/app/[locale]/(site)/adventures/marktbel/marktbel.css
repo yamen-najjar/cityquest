@@ -1,0 +1,23 @@
+.mb-case { --space: clamp(28px, 5vw, 76px); padding-block: var(--space); }
+.mb-case__intro { display: grid; align-items: center; gap: var(--space); }
+.mb-case__label, .mb-case__links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.mb-case__label { color: var(--amber); font-size: var(--fs-small); }
+.mb-case h1 { margin-block: 16px; max-width: 18ch; font-size: var(--fs-hero); line-height: 1.06; letter-spacing: -.025em; }
+.mb-case__hook { max-width: 42ch; font-size: var(--fs-lead); line-height: 1.38; }
+.mb-case__lead { max-width: 48ch; margin-block: 16px 24px; color: var(--muted); }
+.mb-case figure img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.mb-case figcaption { margin-block-start: 10px; }
+.mb-case__how { margin-block-start: var(--space); border-block: 1px solid var(--rule-strong); padding-block: 32px; }
+.mb-case h2 { font-size: var(--fs-h2); line-height: 1.15; }
+.mb-case__how > div { display: grid; gap: 6px; margin-block-start: 24px; }
+.mb-case h3 { color: var(--amber); font-size: 1.125rem; }
+.mb-case__how p { max-width: 62ch; }
+.mb-case__links { margin-block-start: 20px; column-gap: 32px; }
+[dir='rtl'] .mb-case :is(h1, h2, .mb-case__hook) { line-height: 1.45; }
+@media (max-width: 360px) {
+  :lang(de).mb-case h1 { font-size: 1.875rem; }
+}
+@media (min-width: 860px) {
+  .mb-case__intro { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mb-case__how > div { grid-template-columns: 25% 1fr; gap: 24px; }
+}

@@ -1,3 +1,5 @@
+import { intlLocale } from '@/i18n/config';
+import { adminLanguage } from '@/lib/admin/locale';
 import { requireAdmin } from '@/lib/admin/access';
 import { listEntitlements } from '@/lib/admin/data';
 import { adventures } from '@/content/adventures';
@@ -7,31 +9,36 @@ import { revokeAction } from './actions';
 
 export const dynamic = 'force-dynamic';
 
-const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('en', { day: '2-digit', month: 'short', year: 'numeric' });
+export async function generateMetadata() {
+  const { t } = await adminLanguage();
+  return { title: t.rights };
+}
 
 export default async function AdminAccess() {
   await requireAdmin();
+  const { locale, t } = await adminLanguage();
+  const dates = new Intl.DateTimeFormat(intlLocale[locale], { day: '2-digit', month: 'short', year: 'numeric' });
   const entitlements = await listEntitlements();
-  const options = adventures.map((a) => ({ slug: a.slug, title: a.title.en }));
+  const options = adventures.map((a) => ({ slug: a.slug, title: a.title[locale] }));
   const titleOf = new Map(options.map((o) => [o.slug, o.title]));
 
   return (
     <>
       <AdminHeader
-        eyebrow="Access"
-        title="Entitlements & orders"
-        intro="Grant access by email now; Stripe fills orders automatically in Phase 3."
+        eyebrow={t.access}
+        title={t.rights}
+        intro={t.accessIntro}
       />
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
-        <Card title="Granted entitlements" intro="Who may play each paid adventure.">
+        <Card title={t.granted} intro={t.who}>
           <TableScroll>
             <table className="w-full min-w-[480px] border-collapse text-sm">
               <thead>
-                <tr className="[&_th]:px-3 [&_th]:py-2.5 [&_th]:text-left [&_th]:text-[0.72rem] [&_th]:font-semibold [&_th]:uppercase [&_th]:tracking-[0.08em] [&_th]:text-ivory-mute">
-                  <th>Player</th>
-                  <th>Adventure</th>
-                  <th>Source</th>
-                  <th>Granted</th>
+                <tr className="[&_th]:px-3 [&_th]:py-2.5 [&_th]:text-start [&_th]:text-[0.72rem] [&_th]:font-semibold [&_th]:uppercase [&_th]:tracking-[0.08em] [&_th]:text-ivory-mute">
+                  <th>{t.player}</th>
+                  <th>{t.adventure}</th>
+                  <th>{t.source}</th>
+                  <th>{t.grantedAt}</th>
                   <th />
                 </tr>
               </thead>
@@ -40,13 +47,13 @@ export default async function AdminAccess() {
                   <tr key={`${e.userId}:${e.adventure}`}>
                     <td className="break-all" dir="ltr">{e.email}</td>
                     <td>{titleOf.get(e.adventure) ?? e.adventure}</td>
-                    <td><Pill tone="off">{e.source}</Pill></td>
-                    <td className="tabular-nums text-ivory-dim">{fmtDate(e.grantedAt)}</td>
-                    <td className="text-right">
+                    <td><Pill tone="off">{e.source === 'grant' ? t.manual : e.source === 'purchase' ? t.purchase : e.source === 'seed' ? t.seed : e.source}</Pill></td>
+                    <td className="tabular-nums text-ivory-dim">{dates.format(new Date(e.grantedAt))}</td>
+                    <td className="text-end">
                       <form action={revokeAction}>
                         <input type="hidden" name="userId" value={e.userId} />
                         <input type="hidden" name="adventure" value={e.adventure} />
-                        <button type="submit" className="btn-ghost min-h-[32px] px-3 py-1 text-xs">Revoke</button>
+                        <button type="submit" className="btn-ghost min-h-[32px] px-3 py-1 text-xs">{t.revoke}</button>
                       </form>
                     </td>
                   </tr>
@@ -54,7 +61,7 @@ export default async function AdminAccess() {
                 {entitlements.length === 0 && (
                   <tr>
                     <td colSpan={5} className="px-3 py-6 text-center text-ivory-mute">
-                      No entitlements yet. Grant one on the right, or wait for Phase 3 purchases.
+                      {t.noGrants}
                     </td>
                   </tr>
                 )}
@@ -62,8 +69,8 @@ export default async function AdminAccess() {
             </table>
           </TableScroll>
         </Card>
-        <Card title="Grant access" intro="Adds an entitlement row server-side.">
-          <GrantForm adventures={options} />
+        <Card title={t.grant} intro={t.grantIntro}>
+          <GrantForm locale={locale} adventures={options} />
         </Card>
       </div>
     </>

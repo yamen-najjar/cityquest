@@ -6,12 +6,13 @@ import type { Locale } from '@/i18n/config';
 import type { Dictionary } from '@/i18n/dictionary';
 import { fmt } from '@/i18n/fmt';
 import { sfx } from '@/lib/audio';
+import { checkAnswer } from '@/lib/engine/answer-client';
 import { boardAnswer, evidenceCards, peopleMet, visibleQuestions, type EvidenceCard } from '@/lib/engine/board';
 import type { Progress } from '@/lib/engine/progress';
 import { ItemIcon } from './ItemIcon';
 import { initials } from './puzzles/Interrogation';
 
-type Status = 'idle' | 'checking' | 'wrong' | 'slow' | 'network';
+type Status = 'idle' | 'checking' | 'wrong' | 'slow' | 'network' | 'nopack' | 'diverged';
 
 /**
  * The evidence board, a tab of the case journal. Open questions appear as the story reaches them; the team
@@ -39,8 +40,12 @@ export function EvidenceBoard({
   const current = open.find((q) => q.id === active);
   // Opening or leaving a question starts the panel from the top, not halfway down the last view.
   const top = useRef<HTMLDivElement>(null);
+  // Keyboard and screen reader users land on the new view instead of on a button that no longer exists.
+  const previous = useRef(active);
   useEffect(() => {
     top.current?.closest('[role="tabpanel"]')?.scrollTo({ top: 0 });
+    if (previous.current !== active) top.current?.focus({ preventScroll: true });
+    previous.current = active;
   }, [active]);
 
   if (!questions.length) {
@@ -54,14 +59,14 @@ export function EvidenceBoard({
 
   if (current) {
     return (
-      <div ref={top}>
+      <div ref={top} tabIndex={-1}>
         <Investigation key={current.id} a={a} p={p} q={current} locale={locale} t={t} onBack={() => setActive(null)} onDeduced={onDeduced} />
       </div>
     );
   }
 
   return (
-    <div ref={top} className="space-y-6">
+    <div ref={top} tabIndex={-1} className="space-y-6">
       <p className="text-sm text-ivory-dim">{b.intro}</p>
       {open.length > 0 && (
         <section aria-labelledby="board-open">
@@ -146,14 +151,10 @@ function Investigation({
     if (!person || pinned.length !== 2) return;
     setStatus('checking');
     try {
-      const res = await fetch(`/api/game/${a.slug}/check`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chapterId: `board:${q.id}`, answer: boardAnswer(person, pinned), variant: p.variant ?? undefined }),
-      });
-      if (res.status === 429) return setStatus('slow');
-      if (!res.ok) throw new Error(String(res.status));
-      const { correct } = (await res.json()) as { correct: boolean };
+      const res = await checkAnswer(a.slug, { chapterId: `board:${q.id}`, answer: boardAnswer(person, pinned), variant: p.variant });
+      if (res.status === 'slow') return setStatus('slow');
+      if (res.status === 'failed') return setStatus(res.reason);
+      const { correct } = res;
       if (correct) {
         sfx('correct');
         onDeduced(q.id);
@@ -167,11 +168,11 @@ function Investigation({
     }
   }
 
-  const message = status === 'wrong' ? b.wrong : status === 'slow' ? t.tooFast : status === 'network' ? t.networkError : null;
+  const message = status === 'wrong' ? b.wrong : status === 'slow' ? t.tooFast : status === 'network' ? t.networkError : status === 'nopack' ? t.offline.noPack : status === 'diverged' ? t.offline.diverged : null;
 
   return (
     <div className="space-y-5">
-      <button type="button" onClick={onBack} className="text-sm font-semibold text-gold hover:underline">
+      <button type="button" onClick={onBack} className="min-h-[44px] text-sm font-semibold text-gold hover:underline">
         <span className="inline-block rtl:rotate-180" aria-hidden="true">
           ←
         </span>{' '}
@@ -219,11 +220,7 @@ function Investigation({
       </fieldset>
 
       <div className="sticky bottom-0 -mx-5 border-t border-white/10 bg-[#13100c]/95 px-5 py-3 backdrop-blur">
-        {message && (
-          <p role="status" className="mb-2 text-sm text-danger">
-            {message}
-          </p>
-        )}
+        <div role="status">{message && <p className="mb-2 text-sm text-danger">{message}</p>}</div>
         <button type="button" className="btn-gold w-full" disabled={!person || pinned.length !== 2 || status === 'checking'} onClick={connect}>
           {status === 'checking' ? b.checking : b.connect}
         </button>

@@ -13,6 +13,11 @@ account.
 > Lumen, the Archive of the Seven Lanterns and all characters are fiction. Prices are **proposals**, and
 > nothing can be bought yet.
 
+## Local player pilot
+
+[De verdwenen marktbel](docs/MARKTBEL.md) · Solo or two browser profiles on one computer.
+Use `npm run pilot` in a clean checkout with dependencies installed. No account or VPS needed.
+
 ## What works today
 
 | Area | Status |
@@ -41,7 +46,7 @@ account.
 | SEO: localised metadata, hreflang alternates, `sitemap.xml`, `robots.txt`, Open Graph image (PNG), JSON-LD (`TouristTrip`, no fake offers or ratings) | Working |
 | Accessibility: skip link, keyboard focus ring, focus moves to each new game step, live regions for feedback, screen-reader text for the symbol puzzle, reduced-motion support, 44 px touch targets | Working |
 | Legal pages: Impressum, Datenschutzerklärung, AGB, Widerrufsbelehrung, Kontakt | **Placeholders only.** The operator must supply and legally review them |
-| PWA | Web app manifest only. No service worker or offline mode yet |
+| **Offline play**: opening a game with reception stores an answer pack (salted hashes, never plain answers) and warms the caches, so after that a team can reload and keep solving without reception; a paid adventure's offline solves are queued and sent in order when reception returns. A hand-written service worker (`public/sw.js`, production builds only) caches the app, pages, photos and 3D files, and only the map tiles the team looked at. Installable (manifest with PNG and maskable icons, apple-touch-icon); no install prompt yet | Working, tested (Chrome); iOS untested |
 
 Not built yet, and the UI never pretends otherwise: accounts, purchases, the newsletter list (the form
 says plainly that nothing was saved), gift vouchers, real GPS / QR checkpoints, teams across devices,
@@ -68,8 +73,10 @@ npm start            # http://localhost:3000
 ```bash
 npm test             # unit tests (Vitest): engine, answer checking, i18n completeness, catalogue, pricing
 npm run typecheck    # TypeScript, strict
+npm run check:routes # route data, active QR uniqueness and translations; automatic before npm run build
 npm run build
 npm run test:e2e     # browser tests (Playwright) on desktop and a phone viewport
+npm run test:login   # isolated local Supabase + Mailpit and Chrome; see docs/LANGUAGE-AUDIT.md
 ```
 
 The browser tests use the **Chrome already installed** on the machine (`channel: 'chrome'`), so nothing
@@ -118,6 +125,20 @@ tests/e2e/                         Playwright
   implementation. Phase 2 adds a Supabase one.
 - **Answer checking** (`lib/engine/check.server.ts`): already server-side. Phase 2 adds the
   entitlement check (has this player bought the adventure?) and chapter-order enforcement there.
+- **Offline play** (`lib/engine/answer-client.ts`, `answer-pack.ts`, `public/sw.js`): every answer check goes
+  through one helper. Online it posts to the check route, exactly as before. With no reception it grades
+  against the answer pack stored when the game was opened (`GET /api/game/[slug]/pack`: SHA-256 hashes
+  salted per response; a paid adventure's pack only for its owner) with the same normaliser, variants and
+  report grading as the server. Paid adventures queue their offline solves and flush them in order. The
+  service worker uses cache-first for `/_next/static`, network-first (3 s) with an offline page for pages,
+  stale-while-revalidate for photos and 3D files, viewed-only capped map tiles, and never touches `/api`,
+  `/admin`, auth or other origins. The threat model is in `docs/SECURITY.md`. To check by hand: `npx next
+  build && npx next start`, open the game with internet and bookmark its play URL. The start screen
+  starts an automatic download after eight seconds unless data saver or 2G is active. Choose **Download this adventure**
+  to start immediately or override data saver, **Retry download** after an interruption, or **Check download** to refresh.
+  The two phases count loaded components (including applicable 3D scenes) and checked cache entries,
+  not bytes. Wait for the ready confirmation. Switch offline, close the tab and reopen the same URL
+  in the same browser profile. New map tiles still need internet; browsers can evict saved data.
 - **Checkpoints** declare their verification methods (`manual`, `gps`, `qr`). `manual` always stays
   available, so a bad GPS fix never blocks a player.
 - **Answer normalisation** forgives case, accents, umlauts, Arabic letter variants, the Arabic article,
@@ -131,6 +152,9 @@ finale, and all four languages. `npm test` fails for a published adventure that 
 add; `/admin/content` shows the same report.
 
 ## Deployment
+
+For a private, single-server demo (no production accounts, mail or data), follow the
+[isolated staging runbook](ops/staging/README.md). It includes a separate opt-in mode for offline phone tests.
 
 Any Node host that runs Next.js works. With **Vercel**: import the repository, keep the defaults and set
 `NEXT_PUBLIC_SITE_URL` to the public address (used for canonical links, hreflang, the sitemap and Open

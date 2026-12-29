@@ -1,16 +1,34 @@
 import { NextResponse } from 'next/server';
+import { isLocale } from '@/i18n/config';
+import { getDictionary } from '@/i18n/dictionary';
 import { createAdminClient, isAdminConfigured } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 
 // GDPR data access/portability: returns a JSON copy of the signed-in user's own data as a download.
 // Only the caller's own rows, filtered by the verified session user id.
-export async function GET() {
-  if (!isAdminConfigured()) return NextResponse.json({ error: 'unavailable' }, { status: 503 });
+export async function GET(request: Request, { params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  if (!isLocale(locale)) return new NextResponse(null, { status: 404 });
+
+  // A download link can outlive a session. Keep the API contract for JSON
+  // clients, but give a browser navigation a readable, localized error.
+  const failure = (status: 401 | 503) => {
+    const headers = { 'Cache-Control': 'no-store', Vary: 'Accept' };
+    if (request.headers.get('accept')?.includes('text/html')) {
+      const t = getDictionary(locale).account;
+      return new NextResponse(status === 401 ? t.exportSignIn : t.exportUnavailable, {
+        status, headers: { ...headers, 'Content-Type': 'text/plain; charset=utf-8', 'Content-Language': locale },
+      });
+    }
+    return NextResponse.json({ error: status === 401 ? 'sign in required' : 'unavailable' }, { status, headers });
+  };
+
+  if (!isAdminConfigured()) return failure(503);
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: 'sign in required' }, { status: 401 });
+  if (!user) return failure(401);
 
   const admin = createAdminClient();
   const email = user.email?.toLowerCase();

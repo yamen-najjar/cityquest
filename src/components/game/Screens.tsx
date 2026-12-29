@@ -1,5 +1,7 @@
 'use client';
 
+import { RouteBadge } from '@/components/RouteBadge';
+import type { RouteStatus } from '@/content/route-labels';
 import Link from 'next/link';
 import { useState } from 'react';
 import type { Adventure } from '@/content/types';
@@ -19,17 +21,21 @@ import { DetectiveReport, SouvenirCard } from './Report';
 
 export function StartScreen({
   a,
+  route,
   locale,
   t,
   saved,
+  support,
   headingRef,
   onBegin,
   onRestart,
 }: {
   a: Adventure;
+  route: RouteStatus;
   locale: Locale;
   t: Dictionary['game'];
   saved: Progress | null;
+  support: ReturnType<typeof import('./useOfflineSupport').useOfflineSupport>;
   headingRef: HeadingRef;
   onBegin: (team: { name: string; players: number }, mode: Mode) => void;
   onRestart: () => void;
@@ -37,6 +43,7 @@ export function StartScreen({
   const [name, setName] = useState('');
   const [players, setPlayers] = useState(2);
   const [mode, setMode] = useState<Mode>('classic');
+  const busy = support.phase === 'preparing' || support.phase === 'automatic';
   const resumeChapter = saved ? Math.min(saved.chapter + 1, a.chapters.length) : 1;
   // Only who the team meets in the first chapter: naming later characters would spoil the story.
   const firstChapter = a.chapters[0]?.id;
@@ -52,6 +59,7 @@ export function StartScreen({
           <h1 ref={headingRef} tabIndex={-1} className="mt-2 font-display text-4xl font-semibold sm:text-5xl">
             {a.title[locale]}
           </h1>
+          <p className="mt-3"><RouteBadge status={route} locale={locale} explain /></p>
           <p className="mt-3 text-lg text-ivory">{a.tagline[locale]}</p>
           <p className="mt-4 text-sm text-gold">
             {fmt(t.briefing.facts, {
@@ -61,6 +69,35 @@ export function StartScreen({
               age: a.minAge,
             })}
           </p>
+          {support.enabled && (
+            <div className="mt-4 rounded-2xl border border-gold/20 bg-navy/80 p-4 text-sm">
+              <div role="status" aria-live="polite">
+                {support.phase === 'ready' && <p data-testid="offline-ready">✓ {t.offline.ready}</p>}
+                {support.phase === 'failed' && <p>{t.offline.failed}</p>}
+                {support.phase === 'unsupported' && <p>{t.offline.unsupported}</p>}
+                {support.phase === 'automatic' && <p>{t.offline.automatic}</p>}
+                {support.phase === 'preparing' && <p>{t.offline.preparing}</p>}
+              </div>
+              {busy && (
+                <div>
+                  <progress className="mt-2 w-full accent-gold" aria-label={t.offline.preparing}
+                    value={support.step?.done} max={support.step?.total ?? 1} />
+                  {support.step && <p>{fmt(support.step.loading ? t.offline.loading : t.offline.progress, { n: support.step.done, total: support.step.total })}</p>}
+                </div>
+              )}
+              {support.phase !== 'unsupported' && (
+                <>
+                  {!support.offline && (
+                    <button type="button" className="min-h-11 font-semibold text-gold underline underline-offset-4 disabled:no-underline"
+                      disabled={busy} onClick={support.download}>
+                      {support.phase === 'failed' ? t.offline.retry : support.phase === 'ready' ? t.offline.verify : t.offline.download}
+                    </button>
+                  )}
+                  <p className="text-xs text-ivory-dim">{t.offline.note}</p>
+                </>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -136,7 +173,7 @@ export function StartScreen({
             <legend className="text-sm">{t.players}</legend>
             <div className="mt-2 flex gap-2">
               {Array.from({ length: MAX_TEAM }, (_, i) => i + 1).map((n) => (
-                <label key={n} className={`flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border text-sm font-semibold ${players === n ? 'border-gold bg-gold text-navy' : 'border-white/15'}`}>
+                <label key={n} className={`focus-card flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border text-sm font-semibold ${players === n ? 'border-gold bg-gold text-navy' : 'border-ivory-mute/65'}`}>
                   <input type="radio" name="players" value={n} checked={players === n} onChange={() => setPlayers(n)} className="sr-only" />
                   {n}
                 </label>
@@ -147,7 +184,7 @@ export function StartScreen({
             <legend className="text-sm">{t.modes.title}</legend>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
               {MODES.map((m) => (
-                <label key={m} className={`cursor-pointer rounded-xl border p-3 transition ${mode === m ? 'border-gold bg-gold/10' : 'border-white/15 hover:border-white/30'}`}>
+                <label key={m} className={`focus-card cursor-pointer rounded-xl border p-3 transition ${mode === m ? 'border-gold bg-gold/10' : 'border-ivory-mute/65 hover:border-ivory-mute'}`}>
                   <input type="radio" name="mode" value={m} checked={mode === m} onChange={() => setMode(m)} className="sr-only" />
                   <span className="block font-semibold">{t.modes[m].name}</span>
                   <span className="mt-1 block text-xs text-ivory-dim">{t.modes[m].text}</span>

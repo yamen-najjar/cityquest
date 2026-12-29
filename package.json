@@ -5,10 +5,15 @@
   "description": "CityQuest - location-based mystery adventures. Phase 1 prototype.",
   "scripts": {
     "dev": "next dev",
+    "pilot": "node scripts/marktbel-pilot.mjs",
+    "checklist:arnhem": "jiti scripts/arnhem-checklist.ts",
+    "check:routes": "jiti scripts/check-routes.ts",
+    "prebuild": "npm run check:routes",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:login": "node scripts/test-login.mjs",
     "test:e2e": "playwright test"
   },
   "engines": {
@@ -38,6 +43,7 @@
     "@types/react-dom": "19.2.3",
     "@types/three": "0.186.0",
     "autoprefixer": "10.4.20",
+    "jiti": "1.21.7",
     "postcss": "8.5.30",
     "tailwindcss": "3.4.17",
     "typescript": "5.7.3",

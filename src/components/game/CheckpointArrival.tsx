@@ -54,6 +54,18 @@ export function CheckpointArrival({
   const [distance, setDistance] = useState<number | null>(null);
   const [scanning, setScanning] = useState(false);
   const stallTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const continueRef = useRef<HTMLButtonElement>(null);
+  const scanRef = useRef<HTMLButtonElement>(null);
+  const wasScanning = useRef(false);
+
+  // The button that was pressed gives way to another: hand focus on instead of dropping it.
+  useEffect(() => {
+    if (state === 'arrived') continueRef.current?.focus();
+  }, [state]);
+  useEffect(() => {
+    if (wasScanning.current && !scanning) scanRef.current?.focus();
+    wasScanning.current = scanning;
+  }, [scanning]);
 
   useEffect(() => () => clearTimeout(stallTimer.current), []);
 
@@ -93,6 +105,7 @@ export function CheckpointArrival({
     return (
       <QrScanner
         code={checkpoint.code!}
+        prompt={checkpoint.simulated ? t.qrDemoPrompt : t.qrPrompt}
         t={t}
         onMatch={() => {
           clearTimeout(stallTimer.current);
@@ -106,7 +119,7 @@ export function CheckpointArrival({
 
   const message =
     state === 'locating' ? { text: t.gpsLocating, tone: 'text-ivory-dim' }
-    : state === 'far' && distance != null ? { text: t.gpsFar.replace('{d}', formatDistance(distance, locale)), tone: 'text-gold-soft' }
+    : state === 'far' && distance != null ? { text: (checkpoint.simulated ? t.gpsFarDemo : t.gpsFar).replace('{d}', formatDistance(distance, locale)), tone: 'text-gold-soft' }
     : state === 'arrived' ? { text: t.gpsArrived, tone: 'text-success' }
     : state === 'off' ? { text: t.gpsOff, tone: 'text-danger' }
     : state === 'error' ? { text: t.gpsError, tone: 'text-danger' }
@@ -117,14 +130,10 @@ export function CheckpointArrival({
 
   return (
     <div className="mt-5 space-y-3">
-      {message && (
-        <p role="status" className={`text-sm ${message.tone}`}>
-          {message.text}
-        </p>
-      )}
+      <div role="status">{message && <p className={`text-sm ${message.tone}`}>{message.text}</p>}</div>
       <div className="flex flex-wrap items-center gap-3">
         {state === 'arrived' ? (
-          <button type="button" className="btn-gold" onClick={onArrive}>
+          <button ref={continueRef} type="button" className="btn-gold" onClick={onArrive}>
             {t.gpsContinue}
           </button>
         ) : (
@@ -135,7 +144,7 @@ export function CheckpointArrival({
               </button>
             )}
             {qrAvailable && (
-              <button type="button" className={gpsAvailable ? 'btn-ghost' : 'btn-gold'} onClick={() => setScanning(true)}>
+              <button ref={scanRef} type="button" className={gpsAvailable ? 'btn-ghost' : 'btn-gold'} onClick={() => setScanning(true)}>
                 {t.qrScan}
               </button>
             )}

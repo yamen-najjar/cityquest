@@ -19,7 +19,7 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  return { title: 'Newsletter', robots: { index: false, follow: false } };
+  return { title: getDictionary(locale).newsletter.title, robots: { index: false, follow: false } };
 }
 
 function Shell({ title, text, children }: { title: string; text: string; children?: React.ReactNode }) {

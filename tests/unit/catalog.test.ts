@@ -49,3 +49,20 @@ describe('pricing', () => {
     expect(vatShare(2490)).toBe(398);
   });
 });
+
+describe('mini and full-length listings', () => {
+  it('uses the same filters, preserving order and excluding incompatible groups and durations', async () => {
+    const { listings, listingsIn } = await import('@/lib/listings');
+    const slugs = (query: Record<string, string | undefined>) => filterAdventures(listings, parseFilters(query)).map((a) => a.slug);
+    expect(listingsIn('arnhem').map((a) => a.slug)).toEqual(['marktbel', 'het-duivelshuis']);
+    expect(slugs({ group: 'solo' })).toHaveLength(4);
+    expect(slugs({ group: 'duo' })).toEqual(['marktbel']);
+    for (const group of ['family', 'friends', 'couples', 'solo', 'duo']) {
+      expect(slugs({ city: 'arnhem', theme: 'detective', duration: 'short', difficulty: 'easy', group })).toEqual(['marktbel']);
+    }
+    for (const condition of [{ group: 'corporate' }, { city: 'heidelberg' }, { duration: 'medium' }, { duration: 'long' }, { difficulty: 'hard' }, { theme: 'escape' }]) {
+      expect(slugs({ q: 'marktbel', ...condition })).toEqual([]);
+    }
+    for (const q of ['Die verschwundene Marktglocke', 'De verdwenen marktbel', 'The Missing Market Bell', 'لغز جرس السوق المفقود']) expect(slugs({ q })).toEqual(['marktbel']);
+  });
+});

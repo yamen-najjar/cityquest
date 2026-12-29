@@ -15,8 +15,8 @@ import type { Adventure, Authored } from '../types';
 // Arno Coenen's 2022 sculptures, among them a tardigrade and a coronavirus particle. Don't add claims
 // beyond that source without checking them.
 //
-// The eight checkpoints are simulated (approximate positions in Arnhem), so distanceKm and the walking
-// time are indicative until the route is validated on foot.
+// The pins alone span 6.36 km in straight lines, not a 5 km walk. Leave the walking distance
+// unpublished until the outdoor stops have been surveyed. See docs/ARNHEM-PILOT.md.
 
 export const hetDuivelshuis: Authored<Adventure> = {
   slug: 'het-duivelshuis',
@@ -39,7 +39,7 @@ export const hetDuivelshuis: Authored<Adventure> = {
   groupTypes: ['friends', 'family', 'couples'],
   difficulty: 'medium',
   durationMinutes: { min: 135, max: 180 },
-  distanceKm: 5,
+  distanceKm: null,
   teamSize: { min: 1, max: 5 },
   minAge: 10,
   languages: ['nl', 'en', 'de', 'ar'],
@@ -482,7 +482,7 @@ export const hetDuivelshuis: Authored<Adventure> = {
       },
       checkpoint: {
         id: 'cp-carillon',
-        name: { de: 'In der Glockenstube', en: 'In the bell chamber', ar: 'في غرفة الأجراس' },
+        name: { de: 'Vor der Eusebiuskirche', en: 'Outside the Eusebius church', ar: 'خارج كنيسة أوزيبيوس' },
         simulated: true,
         mapPosition: { x: 34, y: 50 },
         verification: ['gps', 'qr', 'manual'],
@@ -588,7 +588,7 @@ export const hetDuivelshuis: Authored<Adventure> = {
       },
       checkpoint: {
         id: 'cp-sonsbeek',
-        name: { de: 'Am Wasserfall', en: 'At the waterfall', ar: 'عند الشلّال' },
+        name: { de: 'Am Park Sonsbeek', en: 'By Sonsbeek Park', ar: 'عند حديقة سونسبيك' },
         simulated: true,
         mapPosition: { x: 70, y: 18 },
         verification: ['gps', 'qr', 'manual'],
@@ -661,9 +661,9 @@ export const hetDuivelshuis: Authored<Adventure> = {
         ],
       },
       success: {
-        de: '1545 — das Jahr, in dem Maarten van Rossum sein Haus baute. Die Seitentür des Museums springt auf. Lena muss dir von drinnen signalisiert haben.',
-        en: '1545 — the year Maarten van Rossum built his house. The museum’s side door clicks open. Lena must have signalled you from inside.',
-        ar: '1545 — العام الذي بنى فيه مارتن فان روسوم بيته. ينفتح الباب الجانبي للمتحف. لا بد أن لينا أشارت إليك من الداخل.',
+        de: '1545 — Lenas Zahlencode. Die Seitentür des Museums springt auf. Lena muss dir von drinnen signalisiert haben.',
+        en: '1545 — Lena’s secret code. The museum’s side door clicks open. Lena must have signalled you from inside.',
+        ar: '1545 — رمز لينا السري. ينفتح الباب الجانبي للمتحف. لا بد أن لينا أشارت إليك من الداخل.',
       },
       clues: [{ de: 'Das Signal kam aus dem Museum: Code 1545.', en: 'The signal came from the museum: code 1545.', ar: 'جاءت الإشارة من المتحف: الرمز 1545.' }],
     },
@@ -690,7 +690,7 @@ export const hetDuivelshuis: Authored<Adventure> = {
       },
       checkpoint: {
         id: 'cp-archief',
-        name: { de: 'Im Museumsarchiv', en: 'In the museum archive', ar: 'في أرشيف المتحف' },
+        name: { de: 'Vor dem Museum Arnhem', en: 'Outside Museum Arnhem', ar: 'خارج متحف أرنم' },
         simulated: true,
         mapPosition: { x: 84, y: 34 },
         verification: ['gps', 'qr', 'manual'],
@@ -757,7 +757,7 @@ export const hetDuivelshuis: Authored<Adventure> = {
       },
       checkpoint: {
         id: 'cp-binnenplaats',
-        name: { de: 'Der Innenhof', en: 'The courtyard', ar: 'الفناء' },
+        name: { de: 'Zurück vor dem Teufelshaus', en: 'Back outside the Devil’s House', ar: 'أمام بيت الشيطان من جديد' },
         simulated: true,
         mapPosition: { x: 30, y: 46 },
         verification: ['gps', 'qr', 'manual'],

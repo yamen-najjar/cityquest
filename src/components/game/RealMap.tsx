@@ -32,6 +32,9 @@ type Labels = { title: string; note: string; destination: string; done: string }
 const MAP_LOCALE: Record<Locale, Record<string, string>> = {
   en: {},
   de: {
+    'Map.Title': 'Karte',
+    'Marker.Title': 'Kartenmarkierung',
+    'AttributionControl.MapFeedback': 'Rückmeldung zur Karte',
     'NavigationControl.ZoomIn': 'Vergrößern',
     'NavigationControl.ZoomOut': 'Verkleinern',
     'CooperativeGesturesHandler.WindowsHelpText': 'Mit Strg + Scrollen zoomen',
@@ -40,6 +43,9 @@ const MAP_LOCALE: Record<Locale, Record<string, string>> = {
     'AttributionControl.ToggleAttribution': 'Quellenangabe umschalten',
   },
   nl: {
+    'Map.Title': 'Kaart',
+    'Marker.Title': 'Kaartmarkering',
+    'AttributionControl.MapFeedback': 'Feedback over de kaart',
     'NavigationControl.ZoomIn': 'Inzoomen',
     'NavigationControl.ZoomOut': 'Uitzoomen',
     'CooperativeGesturesHandler.WindowsHelpText': 'Gebruik Ctrl + scrollen om te zoomen',
@@ -48,6 +54,9 @@ const MAP_LOCALE: Record<Locale, Record<string, string>> = {
     'AttributionControl.ToggleAttribution': 'Bronvermelding tonen/verbergen',
   },
   ar: {
+    'Map.Title': 'الخريطة',
+    'Marker.Title': 'علامة على الخريطة',
+    'AttributionControl.MapFeedback': 'ملاحظات حول الخريطة',
     'NavigationControl.ZoomIn': 'تكبير',
     'NavigationControl.ZoomOut': 'تصغير',
     'CooperativeGesturesHandler.WindowsHelpText': 'استخدم Ctrl + التمرير للتكبير',

@@ -13,11 +13,13 @@ const MAX_SIDE = 640; // decode at most ~640px on the long side: enough for QR, 
  */
 export default function QrScanner({
   code,
+  prompt,
   t,
   onMatch,
   onClose,
 }: {
   code: string;
+  prompt: string;
   t: Dictionary['game'];
   onMatch: () => void;
   onClose: () => void;
@@ -106,12 +108,12 @@ export default function QrScanner({
     };
   }, [code]);
 
-  const message = status === 'denied' ? t.qrDenied : status === 'nocamera' ? t.qrNoCamera : t.qrPrompt;
+  const message = status === 'denied' ? t.qrDenied : status === 'nocamera' ? t.qrNoCamera : prompt;
 
   return (
     <div className="mt-5 space-y-3">
       <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-black">
-        <video ref={videoRef} className="block h-64 w-full object-cover" playsInline muted aria-label={t.qrPrompt} />
+        <video ref={videoRef} className="block h-64 w-full object-cover" playsInline muted aria-label={prompt} />
         {status === 'scanning' && (
           <div className="pointer-events-none absolute inset-0 m-auto size-40 rounded-xl border-2 border-gold/70" aria-hidden="true" />
         )}

@@ -1,3 +1,5 @@
+import { formatPrice } from '@/lib/format';
+import { adminLanguage } from '@/lib/admin/locale';
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/admin/access';
 import { listAdventuresAdmin } from '@/lib/admin/data';
@@ -6,31 +8,35 @@ import { setStatusAction } from './actions';
 
 export const dynamic = 'force-dynamic';
 
-const euro = (cents: number) => `€${(cents / 100).toFixed(2)}`;
+export async function generateMetadata() {
+  const { t } = await adminLanguage();
+  return { title: t.adventures };
+}
 
 export default async function AdminAdventures() {
   await requireAdmin();
-  const rows = await listAdventuresAdmin();
+  const { locale, t } = await adminLanguage();
+  const rows = await listAdventuresAdmin(locale);
 
   return (
     <>
       <AdminHeader
-        eyebrow="Content"
-        title="Adventures"
-        intro="Stories are authored in code; here you set the publish state, and preview drafts."
+        eyebrow={t.content}
+        title={t.adventures}
+        intro={t.adventuresIntro}
       />
       <div className="mt-6 flex flex-col gap-3">
-        <Card title="All adventures" intro="Draft adventures are hidden from the public catalogue.">
+        <Card title={t.allStories} intro={t.hidden}>
           <TableScroll>
             <table className="w-full min-w-[620px] border-collapse text-sm">
               <thead>
-                <tr className="[&_th]:px-3 [&_th]:py-2.5 [&_th]:text-left [&_th]:text-[0.72rem] [&_th]:font-semibold [&_th]:uppercase [&_th]:tracking-[0.08em] [&_th]:text-ivory-mute">
-                  <th>Adventure</th>
-                  <th>Tier</th>
-                  <th>Price</th>
-                  <th>Chapters</th>
-                  <th>Owners</th>
-                  <th>State</th>
+                <tr className="[&_th]:px-3 [&_th]:py-2.5 [&_th]:text-start [&_th]:text-[0.72rem] [&_th]:font-semibold [&_th]:uppercase [&_th]:tracking-[0.08em] [&_th]:text-ivory-mute">
+                  <th>{t.adventure}</th>
+                  <th>{t.tier}</th>
+                  <th>{t.price}</th>
+                  <th>{t.chapters}</th>
+                  <th>{t.owners}</th>
+                  <th>{t.state}</th>
                   <th />
                 </tr>
               </thead>
@@ -41,22 +47,22 @@ export default async function AdminAdventures() {
                       <div className="font-display text-base">{a.title}</div>
                       <div className="text-[0.78rem] text-ivory-mute">
                         <span className="tabular-nums" dir="ltr">{a.slug}</span>
-                        {a.isDemo && ' · demo'}
+                        {a.isDemo && ' · ' + t.demo}
                       </div>
                     </td>
-                    <td className="capitalize">{a.tier}</td>
-                    <td className="tabular-nums">{euro(a.priceCents)}</td>
+                    <td className="capitalize">{a.tier === 'premium' ? t.premium : t.standard}</td>
+                    <td className="tabular-nums">{formatPrice(a.priceCents, locale)}</td>
                     <td className="tabular-nums">{a.chapters}</td>
                     <td className="tabular-nums">{a.owners}</td>
-                    <td><Pill tone={a.status}>{a.status === 'published' ? 'Published' : 'Draft'}</Pill></td>
-                    <td className="text-right">
+                    <td><Pill tone={a.status}>{a.status === 'published' ? t.published : t.draft}</Pill></td>
+                    <td className="text-end">
                       <div className="flex justify-end gap-2">
-                        <Link href={`/admin/preview/${a.slug}`} className="btn-ghost min-h-[32px] px-3 py-1 text-xs">Preview</Link>
+                        <Link href={`/admin/preview/${a.slug}`} className="btn-ghost min-h-[32px] px-3 py-1 text-xs">{t.preview}</Link>
                         <form action={setStatusAction}>
                           <input type="hidden" name="slug" value={a.slug} />
                           <input type="hidden" name="status" value={a.status === 'published' ? 'draft' : 'published'} />
                           <button type="submit" className="btn-ghost min-h-[32px] px-3 py-1 text-xs">
-                            {a.status === 'published' ? 'Set to draft' : 'Publish'}
+                            {a.status === 'published' ? t.unpublish : t.publish}
                           </button>
                         </form>
                       </div>
@@ -68,8 +74,7 @@ export default async function AdminAdventures() {
           </TableScroll>
         </Card>
         <p className="text-sm text-ivory-mute">
-          Publish state is saved immediately; the public catalogue reflects it at the next deploy (the
-          site is statically generated). Preview opens the adventure here regardless of its state.
+          {t.deploy}
         </p>
       </div>
     </>

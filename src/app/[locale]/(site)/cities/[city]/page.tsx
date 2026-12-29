@@ -1,14 +1,18 @@
+import { RouteBadge } from '@/components/RouteBadge';
+import { routeStatus } from '@/content/route-status';
+import { BellTeaser } from '@/components/marktbel/Teaser';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CitySchematic } from '@/components/CitySchematic';
 import { Arrow } from '@/components/Marks';
 import { PhotoCaption, PhotoImage } from '@/components/Photo';
-import { adventuresIn } from '@/content/adventures';
+import { listingsIn } from '@/lib/listings';
 import { cities, getCity } from '@/content/cities';
 import { getCityPresentation, getPresentation } from '@/content/presentation';
 import { isLocale, locales } from '@/i18n/config';
 import { fmt, getDictionary } from '@/i18n/dictionary';
+import { walkingDistance } from '@/i18n/fmt';
 import { formatNumber, formatPrice } from '@/lib/format';
 import { joinList, languageList } from '@/lib/lists';
 import { alternates } from '@/lib/site';
@@ -39,7 +43,7 @@ export default async function CityPage({ params }: Props) {
   if (!isLocale(locale) || !city) notFound();
   const t = getDictionary(locale);
   const credit = t.site.photoCredit;
-  const advs = adventuresIn(city.slug);
+  const advs = listingsIn(city.slug);
   const pres = getCityPresentation(city.slug);
   const themes = [...new Set(advs.map((a) => a.theme))].map((th) => t.themes[th]);
   const facts = [
@@ -87,6 +91,7 @@ export default async function CityPage({ params }: Props) {
               {adventuresTitle}
             </h2>
             {advs.map((a) => {
+              if ('onlineDuo' in a) return <BellTeaser key={a.slug} locale={locale} />;
               const p = getPresentation(a.slug);
               const href = `/${locale}/adventures/${a.slug}`;
               return (
@@ -102,9 +107,10 @@ export default async function CityPage({ params }: Props) {
                     <h3 className="cy-story__title" id={`t-${a.slug}`}>
                       <Link href={href}>{a.title[locale]}</Link>
                     </h3>
+                    <p className="mt-3"><RouteBadge status={routeStatus(a)} locale={locale} /></p>
                     <p className="cy-story__hook">{a.tagline[locale]}</p>
                     <p className="ct-facts cy__facts">
-                      {[p.startLine[locale], fmt(t.units.minutes, { min: a.durationMinutes.min, max: a.durationMinutes.max }), fmt(t.units.km, { n: a.distanceKm }), fmt(t.units.age, { n: a.minAge })].map((f, i) => (
+                      {[p.startLine[locale], fmt(t.units.minutes, { min: a.durationMinutes.min, max: a.durationMinutes.max }), walkingDistance(a.distanceKm, t.units), fmt(t.units.age, { n: a.minAge })].map((f, i) => (
                         <span key={i}>
                           {i > 0 && <span className="tp-sep" aria-hidden="true">&nbsp;· </span>}
                           <span>{f}</span>

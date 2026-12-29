@@ -161,7 +161,7 @@ site_url = "http://localhost:3000"
 # The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
 # external_url = ""
 # A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-additional_redirect_urls = ["http://localhost:3000/**", "http://127.0.0.1:3000/**", "http://localhost:3100/**"]
+additional_redirect_urls = ["http://localhost:3000/**", "http://127.0.0.1:3000/**", "http://localhost:3100/**", "http://127.0.0.1:3100/**"]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600
 # JWT issuer URL. If not set, defaults to auth.external_url.
@@ -243,6 +243,11 @@ otp_expiry = 3600
 # pass = "env(SENDGRID_API_KEY)"
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
+
+# Use the language of this request, not the original signup language.
+[auth.email.template.magic_link]
+subject = 'CityQuest | {{ if eq .RedirectTo (printf "%s/nl/auth/callback" .SiteURL) "http://localhost:3100/nl/auth/callback" "http://127.0.0.1:3100/nl/auth/callback" "http://127.0.0.1:3000/nl/auth/callback" }}Inloggen{{ else if eq .RedirectTo (printf "%s/de/auth/callback" .SiteURL) "http://localhost:3100/de/auth/callback" "http://127.0.0.1:3100/de/auth/callback" "http://127.0.0.1:3000/de/auth/callback" }}Anmelden{{ else if eq .RedirectTo (printf "%s/ar/auth/callback" .SiteURL) "http://localhost:3100/ar/auth/callback" "http://127.0.0.1:3100/ar/auth/callback" "http://127.0.0.1:3000/ar/auth/callback" }}تسجيل الدخول{{ else }}Sign in{{ end }}'
+content_path = "./supabase/templates/magic-link.html"
 
 # Uncomment to customize email template
 # [auth.email.template.invite]

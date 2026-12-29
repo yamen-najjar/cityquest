@@ -1,5 +1,7 @@
 'use client';
 
+import { RouteBadge } from '@/components/RouteBadge';
+import type { RouteStatus } from '@/content/route-status';
 import Link from 'next/link';
 import { Fragment, useEffect, useState } from 'react';
 import { Arrow } from '@/components/Marks';
@@ -16,6 +18,7 @@ import { localProgressStore } from '@/lib/engine/storage';
 import { SYNCED_EVENT } from '@/lib/engine/sync-events';
 
 export interface DashboardAdventure {
+  route: RouteStatus;
   slug: string;
   title: string;
   city: string;
@@ -192,6 +195,7 @@ export function Dashboard({
           <h3>
             <Link href={playHref(a.slug)}>{a.title}</Link>
           </h3>
+          <RouteBadge status={a.route} locale={locale} />
           <p>
             {fmt(t.progressLine, { done: p.solved.length, total: a.chapters, stars, max: a.chapters * 3, xp: xpFor(p) })}
             {done && rank ? ` ${fmt(t.rankLine, { rank })}` : ''}
@@ -245,6 +249,7 @@ export function Dashboard({
           <h3>
             <Link href={`/${locale}/adventures/${a.slug}`}>{a.title}</Link>
           </h3>
+          <RouteBadge status={a.route} locale={locale} />
           <p className="tp-muted">{a.notStartedLine}</p>
           <figure className="db-fig">
             <PhotoImage id={a.photo} locale={locale} sizes="(max-width: 900px) 100vw, 420px" />
@@ -278,6 +283,7 @@ export function Dashboard({
               <h2 id="volgende" className="db-next__title">
                 {nextAdventure.title}
               </h2>
+              <RouteBadge status={nextAdventure.route} locale={locale} />
               <p className="db-lead db-next__lead">
                 {fmt(t.continueLead, { n: Math.min(next.solved.length + 1, nextAdventure.chapters), total: nextAdventure.chapters })}
                 {totalStars(next) > 0 || xpFor(next) > 0 ? ` ${fmt(t.continueSoFar, { stars: totalStars(next), max: nextAdventure.chapters * 3, xp: xpFor(next) })}` : ''}
