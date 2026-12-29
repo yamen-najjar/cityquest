@@ -9,6 +9,23 @@ export async function fresh(page: Page, path: string) {
   await page.reload();
 }
 
+/**
+ * Opens a game in the middle of a saved run. The save is written from a plain file of this site, where no
+ * game script runs. Written from the game page itself, a slow machine could still be starting the start
+ * screen, which then clears the "playing" mark again: the test got "Continue" instead of the open game.
+ */
+export async function openSave(page: Page, path: string, save: { adventure: string }, view3d: 'on' | 'off' | null = 'off') {
+  await page.goto('/icon.svg');
+  await page.evaluate(({ save, view3d }) => {
+    localStorage.clear();
+    sessionStorage.clear();
+    if (view3d) localStorage.setItem('cityquest:3d', view3d);
+    localStorage.setItem('cityquest:progress:' + save.adventure, JSON.stringify(save));
+    sessionStorage.setItem('cityquest:playing', save.adventure);
+  }, { save, view3d });
+  await page.goto(path);
+}
+
 // Located checkpoints (Phase 4) show "Confirm manually" as the always-available fallback; a checkpoint
 // with no coordinates still shows "I am at the checkpoint". Match either by default.
 export async function arrive(page: Page, label: string | RegExp = /Confirm manually|I am at the checkpoint/) {
