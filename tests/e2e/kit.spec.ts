@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { fresh } from './helpers';
+import { openSave } from './helpers';
 
 // The phone's seasonal messages depend on the date: pin it, outside any season unless a test says so.
 const OFF_SEASON = new Date(2026, 5, 15, 20, 0);
@@ -37,15 +37,9 @@ function save(extra: Record<string, unknown> = {}, now = OFF_SEASON.getTime()) {
   };
 }
 
-async function load(page: Page, s: Record<string, unknown>, date = OFF_SEASON) {
+async function load(page: Page, s: ReturnType<typeof save>, date = OFF_SEASON) {
   await page.clock.setFixedTime(date);
-  await fresh(page, '/en/play/lost-manuscript');
-  await page.evaluate((x) => {
-    localStorage.setItem('cityquest:3d', 'off');
-    localStorage.setItem('cityquest:progress:lost-manuscript', JSON.stringify(x));
-    sessionStorage.setItem('cityquest:playing', 'lost-manuscript');
-  }, s);
-  await page.reload();
+  await openSave(page, '/en/play/lost-manuscript', s);
 }
 const stored = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('cityquest:progress:lost-manuscript')!));
 

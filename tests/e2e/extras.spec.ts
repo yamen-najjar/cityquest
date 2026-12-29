@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { arrive, fresh, noHorizontalScroll } from './helpers';
+import { arrive, fresh, noHorizontalScroll, openSave } from './helpers';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -103,13 +103,7 @@ test('the case dossier: a printable sheet without spoilers', async ({ page }) =>
 
 test('a replay tells another truth: the next game draws a second culprit, the one after the original again', async ({ page }) => {
   const chapters = ['message', 'witnesses', 'clockmaker', 'study', 'chest', 'signal', 'mirror', 'verdict'];
-  await fresh(page, '/en/play/lost-manuscript');
-  await page.evaluate((s) => {
-    localStorage.setItem('cityquest:3d', 'off');
-    localStorage.setItem('cityquest:progress:lost-manuscript', JSON.stringify(s));
-    sessionStorage.setItem('cityquest:playing', 'lost-manuscript');
-  }, finished('lost-manuscript', chapters, [], 'return', Date.now()));
-  await page.reload();
+  await openSave(page, '/en/play/lost-manuscript', finished('lost-manuscript', chapters, [], 'return', Date.now()));
 
   await page.getByRole('button', { name: 'Play again' }).click();
   await page.getByRole('button', { name: 'Yes, start over' }).click();

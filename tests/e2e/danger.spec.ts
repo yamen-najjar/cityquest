@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { arrive, fresh } from './helpers';
+import { arrive, openSave } from './helpers';
 
 // A Neckar Ring save at chapter 4 (the chase) with the given hints already taken in chapter 3.
 function save(extra: Record<string, unknown>) {
@@ -32,14 +32,8 @@ function save(extra: Record<string, unknown>) {
   };
 }
 
-async function load(page: Page, s: Record<string, unknown>) {
-  await fresh(page, '/en/play/neckar-ring');
-  await page.evaluate((x) => {
-    localStorage.setItem('cityquest:3d', 'off');
-    localStorage.setItem('cityquest:progress:neckar-ring', JSON.stringify(x));
-    sessionStorage.setItem('cityquest:playing', 'neckar-ring');
-  }, s);
-  await page.reload();
+async function load(page: Page, s: ReturnType<typeof save>) {
+  await openSave(page, '/en/play/neckar-ring', s);
   await arrive(page);
 }
 

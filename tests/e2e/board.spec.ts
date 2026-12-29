@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { fresh } from './helpers';
+import { openSave } from './helpers';
 
 // A save at the end of chapter 2 (the witnesses), where the first board question opens.
 const save = () => ({
@@ -24,12 +24,7 @@ const save = () => ({
 });
 
 test('the evidence board: a wrong connection, the right one, and it is saved', async ({ page }) => {
-  await fresh(page, '/en/play/lost-manuscript');
-  await page.evaluate((s) => {
-    localStorage.setItem('cityquest:progress:lost-manuscript', JSON.stringify(s));
-    sessionStorage.setItem('cityquest:playing', 'lost-manuscript');
-  }, save());
-  await page.reload();
+  await openSave(page, '/en/play/lost-manuscript', save(), null);
 
   await page.getByRole('button', { name: /Journal/ }).click();
   const journal = page.getByRole('dialog', { name: 'Case journal' });
