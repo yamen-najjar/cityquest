@@ -3,8 +3,10 @@
 // models whose lids, doors and leaves really open. Each actor exposes the handles the actions drive.
 import * as THREE from 'three';
 import type { ActorKind } from '@/content/types';
-import { model, surface } from '../assets';
+import { model, surface, tiledBox } from '../assets';
 import { buildModel } from '../models';
+import { houseSurface } from './devils-house/assets';
+import { NICHE } from './devils-house/building';
 
 type Cloth = (color: number) => THREE.Material;
 
@@ -483,6 +485,27 @@ function writing(): ActorHandle {
   return { group, fade: [], glow: (p) => (m.opacity = p) };
 }
 
+/** The sandstone block in front of the niche at the Devil's House: it slides out and drops onto the street. */
+async function looseStone(): Promise<ActorHandle> {
+  const group = new THREE.Group();
+  const gap = 0.02;
+  const d = NICHE.depth - gap;
+  const stone = new THREE.Mesh(tiledBox(NICHE.width - gap, NICHE.height - gap, d, 1), std(0xd8ccb8, { ...(await houseSurface('sandstone')), roughness: 0.9 }));
+  const rest = 0.015 - d / 2; // its face stands a little proud of the wall
+  stone.position.z = rest;
+  group.add(stone);
+  return {
+    group,
+    fade: collectFade(group),
+    open: (p) => {
+      // Out of the wall first, then down onto the street half a metre below.
+      const fall = Math.max(0, (p - 0.6) / 0.4) ** 2;
+      stone.position.set(0.1 * fall, -0.35 * fall, rest + 0.36 * Math.min(1, p / 0.6));
+      stone.rotation.y = 0.35 * fall;
+    },
+  };
+}
+
 function fromModel(kind: 'book' | 'map' | 'page' | 'key', scale: number): ActorHandle {
   const spec =
     kind === 'book' ? ({ kind: 'book' } as const) : kind === 'map' ? ({ kind: 'map' } as const) : kind === 'key' ? ({ kind: 'key' } as const) : ({ kind: 'paper', art: 'lines' } as const);
@@ -606,6 +629,8 @@ export async function buildActor(kind: ActorKind): Promise<ActorHandle> {
       return realDoor();
     case 'writing':
       return writing();
+    case 'loose-stone':
+      return looseStone();
     case 'book':
       return fromModel('book', 0.22);
     case 'map':

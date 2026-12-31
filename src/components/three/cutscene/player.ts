@@ -22,14 +22,26 @@ export class ScenePlayer {
   private actors = new Map<string, { h: ActorHandle; start: THREE.Vector3; turn: number; hidden: boolean }>();
   private prepared: Prepared[] = [];
   private setIdle: (t: number) => void;
-  private shots: { t: number; camera: THREE.Vector3; look: THREE.Vector3 }[];
+  /** Set when the shadows stand still unless told otherwise. */
+  private redrawShadows?: () => void;
+  private lastTime = -1;
+  private shots: { t: number; camera: THREE.Vector3; look: THREE.Vector3; fov: number }[];
 
   /** Loads the set, its lighting and every actor, then returns a player ready at t = 0. */
   static async create(scene: Scene, viewer: Viewer): Promise<ScenePlayer> {
     const built = await buildSet(scene.set, viewer.scene, viewer.root);
     const [env, handles] = await Promise.all([hdri(built.environment.id), Promise.all(scene.actors.map((a) => buildActor(a.kind)))]);
     viewer.setEnvironment(env, built.environment.intensity);
+    if (built.far) {
+      viewer.camera.far = built.far;
+      viewer.camera.updateProjectionMatrix();
+    }
     const player = new ScenePlayer(scene, viewer.root, viewer.camera, built.tick, handles);
+    if (built.stillShadows) {
+      const shadows = viewer.renderer.shadowMap;
+      shadows.autoUpdate = false;
+      player.redrawShadows = () => (shadows.needsUpdate = true);
+    }
     // Shadows from and onto everything in the set.
     viewer.root.traverse((o) => {
       if ((o as THREE.Mesh).isMesh) o.receiveShadow = true;
@@ -79,7 +91,7 @@ export class ScenePlayer {
         this.prepared.push({ action });
       }
     }
-    this.shots = [...scene.shots].sort((x, y) => x.t - y.t).map((s) => ({ t: s.t, camera: v3(s.camera), look: v3(s.look) }));
+    this.shots = [...scene.shots].sort((x, y) => x.t - y.t).map((s) => ({ t: s.t, camera: v3(s.camera), look: v3(s.look), fov: s.fov ?? camera.fov }));
   }
 
   get duration() {
@@ -89,6 +101,8 @@ export class ScenePlayer {
   /** Poses everything for time t (seconds). */
   apply(t: number) {
     this.setIdle(t);
+    if (this.redrawShadows && this.actorsMoved(t)) this.redrawShadows();
+    this.lastTime = t;
     const state = new Map<string, { pos: THREE.Vector3; turn: number; rise: number; opacity: number; open?: number; reach?: number; glow?: number; shatter?: number; shake: number }>();
     for (const [id, a] of this.actors) {
       state.set(id, { pos: a.start.clone(), turn: a.turn, rise: 0, opacity: a.hidden ? 0 : 1, shake: 0 });
@@ -154,6 +168,12 @@ export class ScenePlayer {
     this.placeCamera(t);
   }
 
+  /** Whether any action ran between the last pose and this one; true for the first pose and after a jump back. */
+  private actorsMoved(t: number): boolean {
+    if (this.lastTime < 0 || t < this.lastTime) return true;
+    return this.prepared.some(({ action }) => action.t <= t && action.t + action.d >= this.lastTime);
+  }
+
   private placeCamera(t: number) {
     const shots = this.shots;
     if (!shots.length) return;
@@ -163,6 +183,11 @@ export class ScenePlayer {
     const b = shots[Math.min(i + 1, shots.length - 1)]!;
     const p = b === a ? 1 : ease(clamp01((t - a.t) / (b.t - a.t)));
     this.camera.position.lerpVectors(a.camera, b.camera, p);
+    const fov = THREE.MathUtils.lerp(a.fov, b.fov, p);
+    if (fov !== this.camera.fov) {
+      this.camera.fov = fov;
+      this.camera.updateProjectionMatrix();
+    }
     const look = new THREE.Vector3().lerpVectors(a.look, b.look, p);
     if (this.scene.handheld) {
       this.camera.position.y += Math.sin(t * 9) * 0.035;
