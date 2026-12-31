@@ -179,7 +179,7 @@ export interface InventoryItem {
 
 export type Vec3 = [number, number, number];
 
-export type SceneSet = 'room' | 'shop' | 'square' | 'workshop' | 'riverbank' | 'archive' | 'alley' | 'lanes' | 'bridge';
+export type SceneSet = 'room' | 'shop' | 'square' | 'workshop' | 'riverbank' | 'archive' | 'alley' | 'lanes' | 'bridge' | 'devils-house';
 
 export type ActorKind =
   | 'old-woman'
@@ -199,7 +199,8 @@ export type ActorKind =
   | 'map'
   | 'page'
   | 'door'
-  | 'writing';
+  | 'writing'
+  | 'loose-stone';
 
 export interface SceneActor {
   id: string;
@@ -218,6 +219,8 @@ export interface SceneShot {
   t: number;
   camera: Vec3;
   look: Vec3;
+  /** Vertical field of view in degrees; 42 unless given. Wider takes in a whole building. */
+  fov?: number;
 }
 
 interface Timed {

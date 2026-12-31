@@ -4,12 +4,17 @@
 import * as THREE from 'three';
 import type { SceneSet } from '@/content/types';
 import { hdri, model, surface, tiledBox, tiledPlane, type HdriId } from '../assets';
+import { buildDevilsHouse } from './devils-house/set';
 
 export type Tick = (time: number) => void;
 
 export interface BuiltSet {
   tick: Tick;
   environment: { id: HdriId; intensity: number };
+  /** How far the camera has to see, when that is more than the viewer's 100 metres. */
+  far?: number;
+  /** Nothing in the set itself moves, so its shadows only need drawing again while an actor moves. */
+  stillShadows?: boolean;
 }
 
 const plain = (color: number, extra: Partial<THREE.MeshStandardMaterialParameters> = {}) =>
@@ -194,6 +199,7 @@ function water(root: THREE.Object3D, w: number, d: number, z: number, y = -0.6):
 export async function buildSet(set: SceneSet, scene: THREE.Scene, root: THREE.Object3D): Promise<BuiltSet> {
   const ticks: Tick[] = [];
   let environment: BuiltSet['environment'] = { id: 'cobblestone_street_night', intensity: 0.35 };
+  let extra: Pick<BuiltSet, 'far' | 'stillShadows'> = {};
 
   switch (set) {
     case 'room': {
@@ -362,8 +368,13 @@ export async function buildSet(set: SceneSet, scene: THREE.Scene, root: THREE.Ob
       far.position.z = -36;
       break;
     }
+    case 'devils-house': {
+      extra = { ...(await buildDevilsHouse(scene, root)), stillShadows: true };
+      environment = { id: 'cobblestone_street_night', intensity: 0.4 };
+      break;
+    }
   }
-  return { tick: (t) => ticks.forEach((f) => f(t)), environment };
+  return { tick: (t) => ticks.forEach((f) => f(t)), environment, ...extra };
 }
 
 /** Preloads the environment image, so the first frame is already lit. */

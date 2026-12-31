@@ -1,7 +1,7 @@
 // Loads the CC0 Poly Haven assets in public/assets/ph (see scripts/fetch-assets.mjs): PBR surfaces,
 // HDR lighting and glTF models. Every file is fetched once per page and shared.
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
@@ -42,7 +42,7 @@ function once<T>(key: string, load: () => Promise<T>): Promise<T> {
 
 const textureLoader = new THREE.TextureLoader();
 
-function texture(url: string, srgb: boolean): Promise<THREE.Texture> {
+export function texture(url: string, srgb: boolean): Promise<THREE.Texture> {
   return once(url, async () => {
     const t = await textureLoader.loadAsync(url);
     t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
@@ -98,10 +98,15 @@ export function hdri(id: HdriId): Promise<THREE.DataTexture> {
 // The models are Meshopt-compressed (about a third of their original size), so the loader needs the decoder.
 const gltfLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 
+/** A glTF file, fetched once. What it returns is shared: clone before changing anything. */
+export function gltf(url: string): Promise<GLTF> {
+  return once(`gltf:${url}`, () => gltfLoader.loadAsync(url));
+}
+
 /** A fresh copy of a model, every mesh casting and receiving shadows. */
 export async function model(id: ModelId): Promise<THREE.Group> {
-  const gltf = await once(`model:${id}`, () => gltfLoader.loadAsync(`${BASE}/models/${id}/${id}.gltf`));
-  const copy = gltf.scene.clone(true);
+  const file = await gltf(`${BASE}/models/${id}/${id}.gltf`);
+  const copy = file.scene.clone(true);
   copy.traverse((o) => {
     if ((o as THREE.Mesh).isMesh) {
       o.castShadow = true;
